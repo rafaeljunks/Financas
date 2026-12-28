@@ -193,6 +193,10 @@
         <h3 style="color:var(--accent); margin-bottom:8px;">💰 Registrar Aporte da Meta</h3>
         <p id="aporteMetaResumo" style="font-size:12px; color:var(--sub); margin:0 0 14px 0;"></p>
 
+        <label style="font-size:10px; color:var(--sub); font-weight:800; display:block; margin-bottom:4px;">Conta de Origem (Opcional)</label>
+        <select id="aporteOrigemId" onchange="atualizarAvisoSaldoOrigem()"></select>
+        <small id="aporteOrigemAviso" style="display:none; font-size:10px; color:var(--danger); font-weight:700; margin:-6px 0 10px 0;"></small>
+
         <label style="font-size:10px; color:var(--sub); font-weight:800; display:block; margin-bottom:4px;">Moeda de Destino</label>
         <select id="aporteMoeda" onchange="atualizarDestinoAporte()">
             <option value="BRL">Real (R$)</option>
@@ -205,20 +209,31 @@
 
         <input type="text" id="aporteNovaContaNome" placeholder="Nome da nova conta (ex: Conta Global EUR / USD)" style="display:none;">
 
+        <div id="boxAporteFii" style="display:none; margin-bottom:12px; padding:10px; border-radius:12px; background:rgba(59,130,246,0.08); border:1px dashed rgba(59,130,246,0.35);">
+            <label style="font-size:11px; color:var(--blue); display:flex; align-items:center; gap:8px; margin-bottom:6px; font-weight:800;">
+                <input type="checkbox" id="aporteIsFii" style="width:16px; height:16px; margin:0;" onchange="toggleCamposAporteFii()">
+                <span>Lançar também como compra de cotas FII</span>
+            </label>
+            <div id="camposAporteFii" style="display:none; grid-template-columns:1fr 1fr; gap:8px;">
+                <select id="aporteFiiTicker" style="margin:0; font-size:13px; padding:10px;"></select>
+                <input type="number" id="aporteFiiQtd" min="1" step="1" placeholder="Qtd cotas" style="margin:0; font-size:13px; padding:10px;">
+            </div>
+        </div>
+
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
             <div>
                 <label style="font-size:10px; color:var(--sub); font-weight:800; display:block; margin-bottom:4px;">Origem em BRL (R$)</label>
-                <input type="number" id="aporteValorBRL" step="0.01" min="0" placeholder="0,00" oninput="sincronizarAporteDeBRL()">
+                <input type="number" id="aporteValorBRL" step="0.01" min="0" placeholder="0,00" oninput="sincronizarAporteDeBRL(); atualizarAvisoSaldoOrigem();">
             </div>
             <div>
                 <label id="labelAporteDestino" style="font-size:10px; color:var(--sub); font-weight:800; display:block; margin-bottom:4px;">Valor na Conta</label>
-                <input type="number" id="aporteValorDestino" step="0.01" min="0" placeholder="0,00" oninput="sincronizarAporteDeDestino()">
+                <input type="number" id="aporteValorDestino" step="0.01" min="0" placeholder="0,00" oninput="sincronizarAporteDeDestino(); atualizarAvisoSaldoOrigem();">
             </div>
         </div>
 
         <small id="aporteCotacaoInfo" style="display:block; font-size:10px; color:var(--euro); font-weight:700; margin-bottom:12px;"></small>
 
-        <button onclick="confirmarAporteMeta()">Confirmar Aporte</button>
+        <button id="btnConfirmarAporteMeta" onclick="confirmarAporteMeta()">Confirmar Aporte</button>
         <button onclick="fecharModalAporteMeta()" style="background:none; color:var(--sub); margin-top:10px;">Cancelar</button>
     </div>
 </div>
@@ -257,13 +272,13 @@
         <input type="number" id="transfValor" placeholder="Valor a debitar" oninput="atualizarPreviaConversao()">
         <input type="number" id="transfValorConvertido" placeholder="Valor creditado no destino" style="display:none; background:rgba(59, 130, 246, 0.1); border-color:var(--blue);">
         <div id="transfPrevia" style="display:none; font-size:11px; color:var(--euro); font-weight:700; margin-bottom:12px;"></div>
-        <button onclick="salvarTransferencia()">Transferir</button>
+        <button id="btnConfirmarTransf" onclick="salvarTransferencia()">Transferir</button>
         <button onclick="fecharModalTransferencia()" style="background:none; color:var(--sub); margin-top:10px;">Cancelar</button>
     </div>
 </div>
 
-<div id="modalPagarAvulso" class="modal"><div class="modal-content"><h3 style="margin-bottom: 8px;">Pagar Lançamento</h3><p id="textoPagamentoAvulso" style="font-size: 14px; color: var(--sub); margin-bottom: 18px; margin-top: 0;"></p><select id="selectContaPagamentoAvulso"><option value="">Apenas marcar como pago (sem debitar)</option></select><button onclick="confirmarPagamentoAvulso()" style="background: var(--blue); color: white;">Confirmar Pagamento</button><button onclick="fecharModalPagarAvulso()" style="background:none; color:var(--sub); margin-top:10px;">Cancelar</button></div></div>
-<div id="modalPagarFatura" class="modal"><div class="modal-content"><h3 style="margin-bottom: 8px;">Pagar Fatura</h3><p id="textoPagamentoFatura" style="font-size: 14px; color: var(--sub); margin-bottom: 18px; margin-top: 0;"></p><select id="selectContaPagamentoFatura"><option value="">Apenas marcar como paga (sem debitar)</option></select><button onclick="confirmarPagamentoFatura()" style="background: var(--blue); color: white;">Confirmar Pagamento</button><button onclick="fecharModalPagarFatura()" style="background:none; color:var(--sub); margin-top:10px;">Cancelar</button></div></div>
+<div id="modalPagarAvulso" class="modal"><div class="modal-content"><h3 style="margin-bottom: 8px;">Pagar Lançamento</h3><p id="textoPagamentoAvulso" style="font-size: 14px; color: var(--sub); margin-bottom: 18px; margin-top: 0;"></p><select id="selectContaPagamentoAvulso"><option value="">Apenas marcar como pago (sem debitar)</option></select><button id="btnConfirmarPagAvulso" onclick="confirmarPagamentoAvulso()" style="background: var(--blue); color: white;">Confirmar Pagamento</button><button onclick="fecharModalPagarAvulso()" style="background:none; color:var(--sub); margin-top:10px;">Cancelar</button></div></div>
+<div id="modalPagarFatura" class="modal"><div class="modal-content"><h3 style="margin-bottom: 8px;">Pagar Fatura</h3><p id="textoPagamentoFatura" style="font-size: 14px; color: var(--sub); margin-bottom: 18px; margin-top: 0;"></p><select id="selectContaPagamentoFatura"><option value="">Apenas marcar como paga (sem debitar)</option></select><button id="btnConfirmarPagFatura" onclick="confirmarPagamentoFatura()" style="background: var(--blue); color: white;">Confirmar Pagamento</button><button onclick="fecharModalPagarFatura()" style="background:none; color:var(--sub); margin-top:10px;">Cancelar</button></div></div>
 
 <div id="modalCartao" class="modal">
     <div class="modal-content">
@@ -275,6 +290,11 @@
         <label style="font-size:12px; color:var(--accent); display:flex; align-items:center; gap:8px; margin-bottom:12px; border: 1px dashed rgba(255,255,255,0.2); padding: 10px; border-radius: 12px; background: rgba(0,0,0,0.2);">
             <input type="checkbox" id="cfgCartaoPrepago" style="width:20px; height:20px;"> 
             <span>Cartão Pré-Pago / Empresa (DÉBITO) <br><small style="color:var(--sub); font-size:9px;">Atua como conta saldo. Gastos são descontados na hora.</small></span>
+        </label>
+
+        <label style="font-size:12px; color:var(--euro); display:flex; align-items:center; gap:8px; margin-bottom:12px; border: 1px dashed rgba(255,204,0,0.25); padding: 10px; border-radius: 12px; background: rgba(0,0,0,0.2);">
+            <input type="checkbox" id="cfgCartaoDebitoAuto" style="width:20px; height:20px;"> 
+            <span>Fatura em débito automático <br><small style="color:var(--sub); font-size:9px;">Exibe selo visual no cartão para evitar confusão.</small></span>
         </label>
 
         <select id="cfgCartaoBandeira">
@@ -328,7 +348,7 @@
 </div>
 
 <div id="modalCripto" class="modal"><div class="modal-content"><h3 style="margin-bottom: 15px; color: var(--crypto);">Novo Criptoativo</h3><input type="text" id="novoCriptoTicker" placeholder="Ticker (Ex: BTC, ADA)" style="text-transform: uppercase;"><div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;"><input type="number" id="novoCriptoQtd" placeholder="Quantidade"><input type="number" id="novoCriptoPM" placeholder="Preço Médio Pago ($ ou R$)"></div><select id="novoCriptoMoedaPM"><option value="BRL">Preço médio inserido em Reais (R$)</option><option value="USD">Preço médio inserido em Dólar (US$)</option></select><button id="btnSalvarCripto" onclick="salvarCripto()" style="background: var(--crypto); color: black; margin-top: 10px;">Adicionar Ativo</button><button onclick="fecharModalCripto()" style="background:none; color:var(--sub); margin-top:10px;">Cancelar</button></div></div>
-<div id="modalEditCripto" class="modal"><div class="modal-content"><h3 style="margin-bottom: 15px; color: var(--crypto);">Editar Criptoativo</h3><input type="hidden" id="editCriptoId"><input type="text" id="editCriptoTicker" placeholder="Ticker (Ex: BTC)" style="text-transform: uppercase;" disabled style="opacity:0.5;"><div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;"><input type="number" id="editCriptoQtd" placeholder="Quantidade Total"><input type="number" id="editCriptoPM" placeholder="Preço Médio em R$"></div><button onclick="salvarEdicaoCripto()" style="background: var(--crypto); color: black; margin-top: 10px;">Salvar Alterações</button><button onclick="fecharModalEditCripto()" style="background:none; color:var(--sub); margin-top:10px;">Cancelar</button></div></div>
+<div id="modalEditCripto" class="modal"><div class="modal-content"><h3 style="margin-bottom: 15px; color: var(--crypto);">Editar Criptoativo</h3><input type="hidden" id="editCriptoId"><input type="text" id="editCriptoTicker" placeholder="Ticker (Ex: BTC)" style="text-transform: uppercase; opacity:0.5;" disabled><div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;"><input type="number" id="editCriptoQtd" placeholder="Quantidade Total"><input type="number" id="editCriptoPM" placeholder="Preço Médio em R$"></div><button onclick="salvarEdicaoCripto()" style="background: var(--crypto); color: black; margin-top: 10px;">Salvar Alterações</button><button onclick="fecharModalEditCripto()" style="background:none; color:var(--sub); margin-top:10px;">Cancelar</button></div></div>
 
 <div class="container" id="app" style="display: none;">
     
@@ -357,10 +377,17 @@
 
                 <div class="card">
                     <h3>📈 Patrimônio Global (Investimento)</h3>
-                    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; margin-bottom: 18px; text-align: center;">
+                    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; margin-bottom: 10px; text-align: center;">
                         <div><small>TOTAL BRL</small><br><span id="patBRL" style="color:var(--accent); font-weight:800; font-size: 16px;">R$ 0,00</span></div>
                         <div style="border-left: 1px solid var(--border);"><small>TOTAL USD</small><br><span id="patUSD" style="color:var(--blue); font-weight:800; font-size: 16px;">$ 0.00</span><br><small id="patUSD_Convertido" style="font-size: 9px; color: var(--sub); opacity: 0.8;"></small></div>
                         <div style="border-left: 1px solid var(--border);"><small>TOTAL EUR</small><br><span id="patEUR" style="color:var(--euro); font-weight:800; font-size: 16px;">€ 0,00</span><br><small id="patEUR_Convertido" style="font-size: 9px; color: var(--sub); opacity: 0.8;"></small></div>
+                    </div>
+                    <div id="patConsolidadoBRL" style="text-align:center; font-size:10px; color:var(--sub); font-weight:700; margin-bottom:10px;">Consolidado estimado: R$ 0,00</div>
+                    <div class="filter-bar" id="filtroMoedaInv" style="margin:0 0 12px 0;">
+                        <button class="filter-chip active" data-moeda="ALL" onclick="setFiltroMoedaInv('ALL')">Todos</button>
+                        <button class="filter-chip" data-moeda="BRL" onclick="setFiltroMoedaInv('BRL')">BRL</button>
+                        <button class="filter-chip" data-moeda="EUR" onclick="setFiltroMoedaInv('EUR')">EUR</button>
+                        <button class="filter-chip" data-moeda="USD" onclick="setFiltroMoedaInv('USD')">USD</button>
                     </div>
                     <div id="investList"></div>
                     <button onclick="abrirModalInv()" style="background:rgba(59, 130, 246, 0.1); color:var(--blue); padding:12px; font-size:11px; margin-top:10px; width:auto;">+ Novo Investimento</button>
@@ -469,6 +496,8 @@
                     <div id="impactoLancamento" class="impact-banner">Digite um valor para simular o impacto no teto essencial.</div>
                 </div>
 
+                <input type="text" id="buscaLancamentos" placeholder="🔎 Buscar lançamento por descrição..." oninput="termoBusca = this.value.toLowerCase().trim(); render();" style="margin-bottom:8px; padding:11px 14px; font-size:13px;">
+
                 <div class="filter-bar" id="filtroLancamentos">
                     <button class="filter-chip active" data-filter="todos" onclick="setFiltroLancamentos('todos')">Todos</button>
                     <button class="filter-chip" data-filter="cartoes" onclick="setFiltroLancamentos('cartoes')">Cartões</button>
@@ -486,6 +515,7 @@
                         <button class="btn-backup" onclick="exportarCSV()" style="background: rgba(255,204,0,0.1); color: var(--euro); grid-column: span 2;">📥 Baixar Extrato Mês</button>
                         <button class="btn-backup" onclick="exportarDadosSafe()" style="background: rgba(0,242,152,0.1); color: var(--accent);">📤 Backup JSON</button>
                         <button class="btn-backup" onclick="document.getElementById('fileInput').click()" style="background: rgba(59,130,246,0.1); color: var(--blue);">📥 Importar JSON</button>
+                        <button class="btn-backup" onclick="restaurarBackupAuto()" style="background: rgba(255,82,82,0.1); color: var(--danger); grid-column: span 2;">↩️ Restaurar Último Backup Auto</button>
                     </div><input type="file" id="fileInput" style="display:none" onchange="importarDados(this)" accept=".json">
                 </div>
             </div>
@@ -551,7 +581,7 @@
     let db = { 
         meses: {}, fixosMestre: [], inv: [], fiis: [], contas: [],
         metaSalario: {}, aportesMes: {},
-        cartoes: [{ id: 1, nome: "Master", limite: 2000, fech: 1, venc: 10, cor: "linear-gradient(135deg, #1e3a8a, #0f172a)", bandeira: "mastercard", prepago: false }],
+        cartoes: [{ id: 1, nome: "Master", limite: 2000, fech: 1, venc: 10, cor: "linear-gradient(135deg, #1e3a8a, #0f172a)", bandeira: "mastercard", prepago: false, debitoAuto: false }],
         cripto: []
     };
     
@@ -560,8 +590,15 @@
     let selectedColor = "linear-gradient(135deg, #1e3a8a, #0f172a)";
     let cartaoFaturaSelecionado = null; let valorFaturaSelecionada = 0; let itemPagarAvulsoId = null;
     let filtroAtual = 'todos';
+    let filtroMoedaInv = 'ALL';
+    let termoBusca = '';
     let sobraAtualMes = 0;
     let restanteMetaAtual = 0;
+    let acaoEmAndamento = false;
+
+    function escapeHtml(str) {
+        return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
 
     function showToast(msg, type = 'success') {
         let container = document.getElementById('toast-container');
@@ -569,7 +606,7 @@
         const toast = document.createElement('div');
         const icon = type === 'success' ? '✅' : (type === 'error' ? '❌' : 'ℹ️');
         toast.className = `toast toast-${type}`;
-        toast.innerHTML = `<span>${icon}</span> <span>${msg}</span>`;
+        toast.innerHTML = `<span>${icon}</span> <span>${escapeHtml(msg)}</span>`;
         container.appendChild(toast);
         requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add('show')));
         setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3500);
@@ -581,14 +618,55 @@
         if(!silencioso) showToast("Dados salvos no aparelho.", "success");
     }
 
+    function normalizarEsquemaDb(obj) {
+        const base = (obj && typeof obj === 'object') ? obj : {};
+        return {
+            meses: (base.meses && typeof base.meses === 'object') ? base.meses : {},
+            fixosMestre: Array.isArray(base.fixosMestre) ? base.fixosMestre : [],
+            inv: Array.isArray(base.inv) ? base.inv : [],
+            fiis: Array.isArray(base.fiis) ? base.fiis : [],
+            contas: Array.isArray(base.contas) ? base.contas : Object.values(base.contas || {}),
+            metaSalario: (base.metaSalario && typeof base.metaSalario === 'object') ? base.metaSalario : {},
+            aportesMes: (base.aportesMes && typeof base.aportesMes === 'object') ? base.aportesMes : {},
+            cartoes: Array.isArray(base.cartoes) ? base.cartoes : Object.values(base.cartoes || {}),
+            cripto: Array.isArray(base.cripto) ? base.cripto : []
+        };
+    }
+
     function carregarLocal() {
         const dadosLocais = localStorage.getItem('junks_db');
-        if (dadosLocais) { try { db = JSON.parse(dadosLocais); } catch(e) { console.error("Erro ao ler JSON local", e); } }
+        if (dadosLocais) { try { db = normalizarEsquemaDb(JSON.parse(dadosLocais)); } catch(e) { console.error("Erro ao ler JSON local", e); } }
         if(!db.meses) db.meses = {}; if(!db.fixosMestre) db.fixosMestre = []; if(!db.inv) db.inv = [];
         if(!db.fiis) db.fiis = []; if(!db.contas) db.contas = []; if(!db.cartoes) db.cartoes = [];
         if(!db.metaSalario) db.metaSalario = {}; if(!db.aportesMes) db.aportesMes = {}; if(!db.cripto) db.cripto = [];
+        try {
+            const cache = JSON.parse(localStorage.getItem('junks_rates_cache') || 'null');
+            if (cache) {
+                if (cache.eur > 0) { cotaEuro = cache.eur; document.getElementById('euroTaxa').innerText = fM(cotaEuro); }
+                if (cache.usd > 0) { cotaUsd = cache.usd; document.getElementById('usdTaxa').innerText = fM(cotaUsd); }
+            }
+        } catch(e) {}
         carregarTudo();
         if (document.getElementById('abaCripto').style.display === 'block') renderCripto();
+    }
+
+    function setFiltroMoedaInv(moeda) {
+        filtroMoedaInv = moeda;
+        document.querySelectorAll('#filtroMoedaInv .filter-chip').forEach(btn => btn.classList.toggle('active', btn.dataset.moeda === moeda));
+        render();
+    }
+
+    function restaurarBackupAuto() {
+        const raw = localStorage.getItem('junks_db_backup_auto');
+        if (!raw) return showToast("Nenhum backup automático encontrado.", "info");
+        if (!confirm("Restaurar o último backup automático salvo antes da importação?")) return;
+        try {
+            db = normalizarEsquemaDb(JSON.parse(raw));
+            salvar();
+            showToast("Backup automático restaurado!", "success");
+        } catch (e) {
+            showToast("Falha ao restaurar backup automático.", "error");
+        }
     }
 
     function getMetaSalarioMes(mes) {
@@ -613,18 +691,54 @@
         salvar(true); showToast(`Meta ajustada: ${e}% Essenciais / ${100 - e}% Guardar/Investir.`, "info");
     }
 
-    // MODAL DE APORTE COM DESTINO (BRL, EUR, USD)
+    // MODAL DE APORTE COM ORIGEM, DESTINO (BRL, EUR, USD) E ATALHO FII
     function abrirModalAporteMeta(moedaInicial = 'BRL') {
+        const selOrig = document.getElementById('aporteOrigemId');
+        const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {});
+        let optsOrig = '<option value="">Não debitar conta corrente (avulso)</option>';
+        listContas.forEach(c => {
+            if (c) optsOrig += `<option value="${c.id}" data-saldo="${c.s}">🏦 ${escapeHtml(c.b)} (Saldo: ${fM(c.s)})</option>`;
+        });
+        selOrig.innerHTML = optsOrig;
+
+        const selFii = document.getElementById('aporteFiiTicker');
+        selFii.innerHTML = (db.fiis || []).map(f => `<option value="${f.id}">${escapeHtml(f.ticker)} (${fM(f.atual)})</option>`).join('');
+        document.getElementById('aporteIsFii').checked = false;
+        document.getElementById('camposAporteFii').style.display = 'none';
+        document.getElementById('aporteFiiQtd').value = '';
+
         document.getElementById('aporteMoeda').value = moedaInicial;
         document.getElementById('aporteMetaResumo').innerText = `Restante da meta no mês: ${fM(restanteMetaAtual)}`;
         atualizarDestinoAporte();
         const sugeridoBRL = restanteMetaAtual > 0 ? restanteMetaAtual : 100;
         document.getElementById('aporteValorBRL').value = sugeridoBRL.toFixed(2);
         sincronizarAporteDeBRL();
+        atualizarAvisoSaldoOrigem();
         document.getElementById('modalAporteMeta').style.display = 'flex';
     }
 
     function fecharModalAporteMeta() { document.getElementById('modalAporteMeta').style.display = 'none'; }
+
+    function toggleCamposAporteFii() {
+        const checked = document.getElementById('aporteIsFii').checked;
+        document.getElementById('camposAporteFii').style.display = checked ? 'grid' : 'none';
+    }
+
+    function atualizarAvisoSaldoOrigem() {
+        const selOrig = document.getElementById('aporteOrigemId');
+        const aviso = document.getElementById('aporteOrigemAviso');
+        if (!selOrig || !aviso) return;
+        const opt = selOrig.options[selOrig.selectedIndex];
+        const brl = parseFloat(document.getElementById('aporteValorBRL').value) || 0;
+        if (!selOrig.value || !opt) { aviso.style.display = 'none'; return; }
+        const saldo = parseFloat(opt.getAttribute('data-saldo')) || 0;
+        if (brl > saldo) {
+            aviso.innerText = `⚠️ Atenção: saldo da conta (${fM(saldo)}) ficará negativo após o aporte.`;
+            aviso.style.display = 'block';
+        } else {
+            aviso.style.display = 'none';
+        }
+    }
 
     function getTaxaMoeda(moeda) {
         if (moeda === 'EUR') return cotaEuro > 0 ? cotaEuro : null;
@@ -637,11 +751,14 @@
         const sel = document.getElementById('aporteDestinoId');
         const labelDest = document.getElementById('labelAporteDestino');
         const infoCot = document.getElementById('aporteCotacaoInfo');
+        const boxFii = document.getElementById('boxAporteFii');
+
+        boxFii.style.display = (moeda === 'BRL' && (db.fiis || []).length > 0) ? 'block' : 'none';
 
         const contasMoeda = (db.inv || []).filter(i => i.m === moeda);
         let opts = '';
         contasMoeda.forEach(i => {
-            opts += `<option value="${i.id}">📈 ${i.b} (Saldo: ${fM(i.s, moeda)})</option>`;
+            opts += `<option value="${i.id}">📈 ${escapeHtml(i.b)} (Saldo: ${fM(i.s, moeda)})</option>`;
         });
         opts += `<option value="new">+ Criar nova conta/investimento em ${moeda}</option>`;
         sel.innerHTML = opts;
@@ -686,8 +803,11 @@
     }
 
     function confirmarAporteMeta() {
+        if (acaoEmAndamento) return;
+        const btn = document.getElementById('btnConfirmarAporteMeta');
         const mes = document.getElementById("mesSelecao").value;
         const moeda = document.getElementById('aporteMoeda').value;
+        const origId = document.getElementById('aporteOrigemId').value;
         const destId = document.getElementById('aporteDestinoId').value;
         const novoNome = document.getElementById('aporteNovaContaNome').value.trim();
         const valDest = parseFloat(document.getElementById('aporteValorDestino').value);
@@ -696,6 +816,18 @@
 
         if (isNaN(valDest) || valDest <= 0) return showToast("Informe um valor válido para o aporte.", "error");
         if (isNaN(valBRL) || valBRL <= 0) valBRL = moeda === 'BRL' ? valDest : (taxa ? valDest * taxa : valDest);
+
+        let contaOrigemRef = null;
+        if (origId) {
+            const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {});
+            contaOrigemRef = listContas.find(c => c && String(c.id) === String(origId));
+            if (contaOrigemRef && valBRL > contaOrigemRef.s) {
+                if (!confirm(`O aporte (${fM(valBRL)}) excede o saldo de ${contaOrigemRef.b} (${fM(contaOrigemRef.s)}). Confirmar mesmo assim?`)) return;
+            }
+        }
+
+        acaoEmAndamento = true;
+        if (btn) btn.disabled = true;
 
         const dt = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
         let destino = null;
@@ -713,11 +845,37 @@
             destino = (db.inv || []).find(i => String(i.id) === String(destId));
         }
 
-        if (!destino) return showToast("Conta de destino não encontrada.", "error");
+        if (!destino) {
+            acaoEmAndamento = false;
+            if (btn) btn.disabled = false;
+            return showToast("Conta de destino não encontrada.", "error");
+        }
+
+        if (contaOrigemRef) {
+            contaOrigemRef.s -= valBRL;
+            if (!contaOrigemRef.history) contaOrigemRef.history = [];
+            contaOrigemRef.history.unshift({ v: -valBRL, d: `${dt} (Aporte: ${destino.b})`, mes, taxaUsada: taxa || 1, origemBRL: valBRL });
+        }
 
         destino.s += valDest;
         if (!destino.history) destino.history = [];
-        destino.history.unshift({ v: valDest, d: `${dt} (Meta BRL→${moeda})`, mes });
+        const labelCambio = moeda === 'BRL' ? 'Meta BRL' : `Meta BRL→${moeda} @ ${fM(valBRL / valDest)}`;
+        destino.history.unshift({ v: valDest, d: `${dt} (${labelCambio})`, mes, taxaUsada: valBRL / valDest, origemBRL: valBRL });
+
+        if (moeda === 'BRL' && document.getElementById('aporteIsFii').checked) {
+            const fiiId = document.getElementById('aporteFiiTicker').value;
+            const qtd = parseInt(document.getElementById('aporteFiiQtd').value);
+            const fii = (db.fiis || []).find(f => String(f.id) === String(fiiId));
+            if (fii && qtd > 0) {
+                const precoPago = valBRL / qtd;
+                const custoAnt = fii.qtd * fii.pm;
+                fii.qtd += qtd;
+                fii.pm = (custoAnt + valBRL) / fii.qtd;
+                if (!fii.comprasHistory) fii.comprasHistory = [];
+                fii.comprasHistory.unshift({ d: dt, mes, qtd, valor: valBRL, pm: precoPago });
+                showToast(`+${qtd} cotas de ${fii.ticker} adicionadas!`, "info");
+            }
+        }
 
         if (!db.aportesMes) db.aportesMes = {};
         db.aportesMes[mes] = (db.aportesMes[mes] || 0) + valBRL;
@@ -725,10 +883,12 @@
         salvar();
         fecharModalAporteMeta();
         showToast(`Aportado ${fM(valDest, moeda)} em ${destino.b}!`, "success");
+        setTimeout(() => { acaoEmAndamento = false; if (btn) btn.disabled = false; }, 300);
     }
 
     function setFiltroLancamentos(filtro) { filtroAtual = filtro; document.querySelectorAll('#filtroLancamentos .filter-chip').forEach(btn => btn.classList.toggle('active', btn.dataset.filter === filtro)); render(); }
     function passaFiltro(item) {
+        if (termoBusca && !(item.d || '').toLowerCase().includes(termoBusca)) return false;
         if (filtroAtual === 'cartoes') return item.metodo && item.metodo.startsWith('card_');
         if (filtroAtual === 'contas') return !item.metodo || !item.metodo.startsWith('card_');
         if (filtroAtual === 'pendentes') return !item.p;
@@ -792,9 +952,13 @@
 
     // CRIPTOMOEDAS
     async function buscarPrecoCriptoBinance(ticker) {
+        let usdRef = cotaUsd;
+        if (!usdRef || usdRef <= 0) {
+            try { const cache = JSON.parse(localStorage.getItem('junks_rates_cache') || 'null'); if (cache && cache.usd > 0) usdRef = cache.usd; } catch(e) {}
+        }
         try {
             const res = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${ticker.toUpperCase().trim()}USDT`);
-            if(res.ok) { const data = await res.json(); if(data.price) return parseFloat(data.price) * cotaUsd; }
+            if(res.ok) { const data = await res.json(); if(data.price && usdRef > 0) return parseFloat(data.price) * usdRef; }
         } catch(e) {}
         return null; 
     }
@@ -804,7 +968,7 @@
         const ticker = document.getElementById("novoCriptoTicker").value.toUpperCase().trim(); const qtd = parseFloat(document.getElementById("novoCriptoQtd").value);
         let pmInput = parseFloat(document.getElementById("novoCriptoPM").value); const moedaPM = document.getElementById("novoCriptoMoedaPM").value;
         if(!ticker || isNaN(qtd) || isNaN(pmInput)) return showToast("Preencha Ticker, Qtd e PM.", "error");
-        if(moedaPM === 'USD') pmInput = pmInput * cotaUsd;
+        if(moedaPM === 'USD') pmInput = pmInput * (cotaUsd || 1);
         const btn = document.getElementById("btnSalvarCripto"); btn.innerText = "Buscando Binance..."; btn.disabled = true;
         const precoAtualBRL = await buscarPrecoCriptoBinance(ticker) || pmInput; 
         let c = db.cripto.find(x => x.ticker === ticker);
@@ -840,7 +1004,7 @@
             const valCusto = c.qtd * c.pm; const valAtual = c.qtd * c.atual; tPM += valCusto; tAtual += valAtual;
             const lucroEmReais = valAtual - valCusto; const variacaoPerc = valCusto > 0 ? (lucroEmReais / valCusto) * 100 : 0;
             const badgeClass = lucroEmReais >= 0 ? "badge-green" : "badge-red"; const sinal = lucroEmReais >= 0 ? "+" : "";
-            if(list) list.innerHTML += `<div class="asset-card-item"><div class="asset-card-header"><div style="display:flex; align-items:center;"><div class="cripto-icon-box">${c.ticker.slice(0,3)}</div><div><b style="font-size:17px; color:white;">${c.ticker}</b><br><span style="color:var(--sub); font-size:10px; font-weight:700;">Cotação: <b style="color:white;">${fM(c.atual, 'BRL', true)}</b></span></div></div><div style="display:flex; gap: 8px;"><button onclick="abrirModalEditCripto(${c.id})" style="background:rgba(255,204,0,0.1); border:1px solid rgba(255,204,0,0.3); color:var(--euro); width:32px; height:32px; border-radius:10px; padding:0;">✏️</button><button onclick="delCripto(${c.id})" style="background:rgba(255,82,82,0.1); border:1px solid rgba(255,82,82,0.3); color:var(--danger); width:32px; height:32px; border-radius:10px; padding:0;">🗑️</button></div></div><div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 15px;"><div><span class="dash-label">Saldo</span><b style="color:white; font-size:13px;">${c.qtd}</b></div><div style="text-align:center;"><span class="dash-label">PM (BRL)</span><b style="color:white; font-size:13px;">${fM(c.pm, 'BRL', true)}</b></div><div style="text-align:right;"><span class="dash-label">Aplicado</span><b style="color:white; font-size:13px;">${fM(valCusto)}</b></div></div><div style="display:flex; justify-content:space-between; align-items:center; margin-top: 15px; padding-top: 15px; border-top: 1px dashed rgba(255,255,255,0.05);"><div style="display:flex; flex-direction:column;"><span class="dash-label" style="color:white;">Variação</span><div style="display:flex; align-items:center; margin-top:2px;"><b style="font-size:14px; color: ${lucroEmReais>=0 ? 'var(--accent)' : 'var(--danger)'};">${sinal}${fM(lucroEmReais)}</b><span class="dash-badge ${badgeClass}">${sinal}${variacaoPerc.toFixed(2)}%</span></div></div><div style="text-align:right;"><span class="dash-label" style="color:white;">Valor Atual (BRL)</span><b style="font-size:18px; color:white;">${fM(valAtual)}</b></div></div></div>`;
+            if(list) list.innerHTML += `<div class="asset-card-item"><div class="asset-card-header"><div style="display:flex; align-items:center;"><div class="cripto-icon-box">${escapeHtml(c.ticker.slice(0,3))}</div><div><b style="font-size:17px; color:white;">${escapeHtml(c.ticker)}</b><br><span style="color:var(--sub); font-size:10px; font-weight:700;">Cotação: <b style="color:white;">${fM(c.atual, 'BRL', true)}</b></span></div></div><div style="display:flex; gap: 8px;"><button onclick="abrirModalEditCripto(${c.id})" style="background:rgba(255,204,0,0.1); border:1px solid rgba(255,204,0,0.3); color:var(--euro); width:32px; height:32px; border-radius:10px; padding:0;">✏️</button><button onclick="delCripto(${c.id})" style="background:rgba(255,82,82,0.1); border:1px solid rgba(255,82,82,0.3); color:var(--danger); width:32px; height:32px; border-radius:10px; padding:0;">🗑️</button></div></div><div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 15px;"><div><span class="dash-label">Saldo</span><b style="color:white; font-size:13px;">${c.qtd}</b></div><div style="text-align:center;"><span class="dash-label">PM (BRL)</span><b style="color:white; font-size:13px;">${fM(c.pm, 'BRL', true)}</b></div><div style="text-align:right;"><span class="dash-label">Aplicado</span><b style="color:white; font-size:13px;">${fM(valCusto)}</b></div></div><div style="display:flex; justify-content:space-between; align-items:center; margin-top: 15px; padding-top: 15px; border-top: 1px dashed rgba(255,255,255,0.05);"><div style="display:flex; flex-direction:column;"><span class="dash-label" style="color:white;">Variação</span><div style="display:flex; align-items:center; margin-top:2px;"><b style="font-size:14px; color: ${lucroEmReais>=0 ? 'var(--accent)' : 'var(--danger)'};">${sinal}${fM(lucroEmReais)}</b><span class="dash-badge ${badgeClass}">${sinal}${variacaoPerc.toFixed(2)}%</span></div></div><div style="text-align:right;"><span class="dash-label" style="color:white;">Valor Atual (BRL)</span><b style="font-size:18px; color:white;">${fM(valAtual)}</b></div></div></div>`;
         });
         const varRS = tAtual - tPM; const varPerc = tPM > 0 ? (varRS / tPM) * 100 : 0;
         const cResTot = document.getElementById("criptoResumoTotal"); if(cResTot) cResTot.innerText = fM(tAtual);
@@ -872,7 +1036,7 @@
         const dadosB3 = await buscarDadosFII_Exatos(ticker); let precoAtual = dadosB3 ? dadosB3.preco : pm; let rend = (dadosB3 && dadosB3.dividendoExato !== null) ? dadosB3.dividendoExato : 0; 
         let fii = db.fiis.find(f => f.ticker === ticker);
         if (fii) { const custoAnt = fii.qtd * fii.pm; fii.qtd += qtd; fii.pm = (custoAnt + qtd * pm) / fii.qtd; fii.atual = precoAtual; if(rend > 0) fii.rendimentoPorCota = rend; if(dadosB3 && dadosB3.pvp) fii.pvp = dadosB3.pvp; if(vpa) fii.vpa = vpa; }
-        else db.fiis.push({ id: Date.now(), ticker, qtd, pm, atual: precoAtual, rendimentoPorCota: rend, pvp: dadosB3 ? dadosB3.pvp : null, vpa: vpa });
+        else db.fiis.push({ id: Date.now(), ticker, qtd, pm, atual: precoAtual, rendimentoPorCota: rend, pvp: dadosB3 ? dadosB3.pvp : null, vpa: vpa, comprasHistory: [] });
         salvar(); document.getElementById("novoFiiTicker").value = ""; document.getElementById("novoFiiQtd").value = ""; document.getElementById("novoFiiPM").value = ""; document.getElementById("novoFiiVPA").value = "";
         btn.innerText = "Adicionar"; btn.disabled = false; fecharModalFii();
     }
@@ -911,6 +1075,16 @@
         const cores = ["linear-gradient(135deg, #1e3a8a, #0f172a)", "linear-gradient(135deg, #111827, #000000)", "linear-gradient(135deg, #374151, #1f2937)", "linear-gradient(135deg, #b45309, #78350f)", "linear-gradient(135deg, #064e3b, #022c22)", "linear-gradient(135deg, #7e22ce, #4c1d95)", "linear-gradient(135deg, #f97316, #c2410c)", "linear-gradient(135deg, #ef4444, #991b1b)", "linear-gradient(135deg, #0ea5e9, #0369a1)", "linear-gradient(135deg, #ec4899, #9d174d)"];
         const colorSelector = document.getElementById("cartaoColorSelector"); colorSelector.innerHTML = cores.map((cor, i) => `<div class="color-opt ${i===0 ? 'active' : ''}" style="background: ${cor};" data-color="${cor}"></div>`).join('');
         document.querySelectorAll('.color-opt').forEach(opt => opt.addEventListener('click', () => { document.querySelectorAll('.color-opt').forEach(o => o.classList.remove('active')); opt.classList.add('active'); selectedColor = opt.dataset.color; }));
+
+        // Fechar modal com ESC ou clique fora
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal').forEach(m => { m.style.display = 'none'; });
+            }
+        });
+        document.querySelectorAll('.modal').forEach(m => {
+            m.addEventListener('click', (e) => { if (e.target === m) m.style.display = 'none'; });
+        });
     }
     async function getRates() {
         try { 
@@ -919,8 +1093,12 @@
             const pctE = parseFloat(data.EURBRL.pctChange); const varEl = document.getElementById('euroVar'); varEl.innerText = `${pctE >= 0 ? "▲" : "▼"} ${Math.abs(pctE)}%`; varEl.style.color = pctE >= 0 ? "var(--accent)" : "var(--danger)"; 
             cotaUsd = parseFloat(data.USDBRL.bid); document.getElementById('usdTaxa').innerText = fM(cotaUsd); 
             const pctU = parseFloat(data.USDBRL.pctChange); const varUsd = document.getElementById('usdVar'); varUsd.innerText = `${pctU >= 0 ? "▲" : "▼"} ${Math.abs(pctU)}%`; varUsd.style.color = pctU >= 0 ? "var(--accent)" : "var(--danger)"; 
+            localStorage.setItem('junks_rates_cache', JSON.stringify({ eur: cotaEuro, usd: cotaUsd, ts: Date.now() }));
             render(); 
-        } catch(e) {}
+        } catch(e) {
+            if (cotaEuro > 0) document.getElementById('euroVar').innerText = ' (cache)';
+            if (cotaUsd > 0) document.getElementById('usdVar').innerText = ' (cache)';
+        }
     }
     function mudarMes(delta) {
         const inputMes = document.getElementById("mesSelecao"); let [ano, mes] = inputMes.value.split("-").map(Number);
@@ -950,12 +1128,12 @@
     function limparHistoricoConta(id) { if(confirm("Limpar histórico da conta?")) { const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); const i = listContas.find(x => x && x.id == id); if(i) { i.history = []; salvar(); } } }
     function abrirModalTransferencia() {
         let optsOrigem = '<option value="" disabled selected>De onde vai sair...</option>'; const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {});
-        if (listContas.length > 0) { optsOrigem += '<optgroup label="Contas Correntes (BRL)">'; listContas.forEach(c => { if(c) optsOrigem += `<option value="cc_${c.id}" data-moeda="BRL">🏦 ${c.b} (Saldo: ${fM(c.s)})</option>`; }); optsOrigem += '</optgroup>'; }
-        if (db.inv && db.inv.length > 0) { optsOrigem += '<optgroup label="Investimentos (Patrimônio)">'; db.inv.forEach(i => { optsOrigem += `<option value="inv_${i.id}" data-moeda="${i.m}">📈 ${i.b} (${i.m}) (Saldo: ${fM(i.s, i.m)})</option>`; }); optsOrigem += '</optgroup>'; }
+        if (listContas.length > 0) { optsOrigem += '<optgroup label="Contas Correntes (BRL)">'; listContas.forEach(c => { if(c) optsOrigem += `<option value="cc_${c.id}" data-moeda="BRL">🏦 ${escapeHtml(c.b)} (Saldo: ${fM(c.s)})</option>`; }); optsOrigem += '</optgroup>'; }
+        if (db.inv && db.inv.length > 0) { optsOrigem += '<optgroup label="Investimentos (Patrimônio)">'; db.inv.forEach(i => { optsOrigem += `<option value="inv_${i.id}" data-moeda="${i.m}">📈 ${escapeHtml(i.b)} (${i.m}) (Saldo: ${fM(i.s, i.m)})</option>`; }); optsOrigem += '</optgroup>'; }
         document.getElementById('transfOrigem').innerHTML = optsOrigem;
         let optsDestino = '<option value="" disabled selected>Para onde vai...</option>';
-        if (listContas.length > 0) { optsDestino += '<optgroup label="Contas Correntes (BRL)">'; listContas.forEach(c => { if(c) optsDestino += `<option value="cc_${c.id}" data-moeda="BRL">🏦 ${c.b}</option>`; }); optsDestino += '</optgroup>'; }
-        if (db.inv && db.inv.length > 0) { optsDestino += '<optgroup label="Investimentos (Patrimônio)">'; db.inv.forEach(i => { optsDestino += `<option value="inv_${i.id}" data-moeda="${i.m}">📈 ${i.b} (${i.m})</option>`; }); optsDestino += '</optgroup>'; }
+        if (listContas.length > 0) { optsDestino += '<optgroup label="Contas Correntes (BRL)">'; listContas.forEach(c => { if(c) optsDestino += `<option value="cc_${c.id}" data-moeda="BRL">🏦 ${escapeHtml(c.b)}</option>`; }); optsDestino += '</optgroup>'; }
+        if (db.inv && db.inv.length > 0) { optsDestino += '<optgroup label="Investimentos (Patrimônio)">'; db.inv.forEach(i => { optsDestino += `<option value="inv_${i.id}" data-moeda="${i.m}">📈 ${escapeHtml(i.b)} (${i.m})</option>`; }); optsDestino += '</optgroup>'; }
         document.getElementById('transfDestino').innerHTML = optsDestino;
         document.getElementById('transfValor').value = ''; document.getElementById('transfValor').placeholder = 'Valor a debitar'; document.getElementById('transfValorConvertido').value = ''; document.getElementById('transfValorConvertido').style.display = 'none'; document.getElementById('transfPrevia').style.display = 'none';
         function checkMoedas() {
@@ -970,32 +1148,36 @@
     }
     function fecharModalTransferencia() { document.getElementById('modalTransferencia').style.display = 'none'; }
     function salvarTransferencia() {
+        if (acaoEmAndamento) return;
+        const btn = document.getElementById('btnConfirmarTransf');
         const selO = document.getElementById('transfOrigem'); const selD = document.getElementById('transfDestino'); const origemVal = selO.value; const destinoVal = selD.value;
         const valor = parseFloat(document.getElementById('transfValor').value); const valorConvInput = document.getElementById('transfValorConvertido');
         const valorConvertido = valorConvInput.style.display === 'block' && valorConvInput.value ? parseFloat(valorConvInput.value) : valor;
         if (!origemVal || !destinoVal || isNaN(valor) || valor <= 0) return showToast("Preencha origem, destino e valor.", "error");
         if (origemVal === destinoVal) return showToast("A conta de origem e destino não podem ser iguais.", "error");
+        acaoEmAndamento = true; if (btn) btn.disabled = true;
         const mesAtual = document.getElementById("mesSelecao").value; const dataStr = new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'});
         const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {});
         const tipoOrig = origemVal.split('_')[0]; const origId = origemVal.split('_')[1]; const contaOrigem = tipoOrig === 'cc' ? listContas.find(c => c && c.id == origId) : db.inv.find(i => i.id == origId);
         const tipoDest = destinoVal.split('_')[0]; const destId = destinoVal.split('_')[1]; const contaDestino = tipoDest === 'cc' ? listContas.find(c => c && c.id == destId) : db.inv.find(i => i.id == destId);
-        if (!contaOrigem || !contaDestino) return;
+        if (!contaOrigem || !contaDestino) { acaoEmAndamento = false; if (btn) btn.disabled = false; return; }
         contaOrigem.s -= valor; if(!contaOrigem.history) contaOrigem.history = []; contaOrigem.history.unshift({ v: -valor, d: `${dataStr} (Para: ${contaDestino.b})`, mes: mesAtual });
         contaDestino.s += valorConvertido; if(!contaDestino.history) contaDestino.history = []; contaDestino.history.unshift({ v: valorConvertido, d: `${dataStr} (De: ${contaOrigem.b})`, mes: mesAtual });
         salvar(); fecharModalTransferencia(); showToast("Transferência concluída!", "success");
+        setTimeout(() => { acaoEmAndamento = false; if (btn) btn.disabled = false; }, 300);
     }
     function addSaldoCartaoPrepago(id) { const listCartoes = Array.isArray(db.cartoes) ? db.cartoes : Object.values(db.cartoes || {}); const c = listCartoes.find(x => x && x.id == id); if(!c) return; const v = prompt(`Adicionar saldo no cartão ${c.nome}:`); if(v) { const num = parseFloat(v.replace(',','.')); if(!isNaN(num) && num > 0) { c.limite += num; salvar(); } } }
     function abrirModalCartao(idx = null) {
         document.getElementById("modalCartao").style.display = "flex"; const btnEx = document.getElementById("btnExcluirCartao"); const listCartoes = Array.isArray(db.cartoes) ? db.cartoes : Object.values(db.cartoes || {});
         if(idx !== null) {
-            const c = listCartoes[idx]; document.getElementById("editCartaoIdx").value = idx; document.getElementById("cfgCartaoNome").value = c.nome; document.getElementById("cfgCartaoLimite").value = c.limite; document.getElementById("cfgCartaoFech").value = c.fech; document.getElementById("cfgCartaoVenc").value = c.venc; document.getElementById("cfgCartaoBandeira").value = c.bandeira || "outra"; document.getElementById("cfgCartaoPrepago").checked = c.prepago || false;
+            const c = listCartoes[idx]; document.getElementById("editCartaoIdx").value = idx; document.getElementById("cfgCartaoNome").value = c.nome; document.getElementById("cfgCartaoLimite").value = c.limite; document.getElementById("cfgCartaoFech").value = c.fech; document.getElementById("cfgCartaoVenc").value = c.venc; document.getElementById("cfgCartaoBandeira").value = c.bandeira || "outra"; document.getElementById("cfgCartaoPrepago").checked = c.prepago || false; document.getElementById("cfgCartaoDebitoAuto").checked = c.debitoAuto || false;
             if (c.prepago) { document.getElementById("cfgCartaoLimite").placeholder = "Saldo Atual (R$)"; document.getElementById("boxDatasCartao").style.display = "none"; } else { document.getElementById("cfgCartaoLimite").placeholder = "Limite Total (R$)"; document.getElementById("boxDatasCartao").style.display = "grid"; }
             selectedColor = c.cor; btnEx.style.display = "block"; document.querySelectorAll('.color-opt').forEach(o => { o.classList.remove('active'); if(o.dataset.color === c.cor) o.classList.add('active'); });
         } else {
-            document.getElementById("editCartaoIdx").value = ""; document.getElementById("cfgCartaoNome").value = ""; document.getElementById("cfgCartaoLimite").value = ""; document.getElementById("cfgCartaoBandeira").value = "mastercard"; document.getElementById("cfgCartaoPrepago").checked = false; document.getElementById("cfgCartaoLimite").placeholder = "Limite Total (R$)"; document.getElementById("boxDatasCartao").style.display = "grid"; btnEx.style.display = "none";
+            document.getElementById("editCartaoIdx").value = ""; document.getElementById("cfgCartaoNome").value = ""; document.getElementById("cfgCartaoLimite").value = ""; document.getElementById("cfgCartaoBandeira").value = "mastercard"; document.getElementById("cfgCartaoPrepago").checked = false; document.getElementById("cfgCartaoDebitoAuto").checked = false; document.getElementById("cfgCartaoLimite").placeholder = "Limite Total (R$)"; document.getElementById("boxDatasCartao").style.display = "grid"; btnEx.style.display = "none";
         }
     }
-    function salvarConfigCartao() { const idx = document.getElementById("editCartaoIdx").value; const listCartoes = Array.isArray(db.cartoes) ? db.cartoes : Object.values(db.cartoes || {}); const c = { id: idx !== "" ? listCartoes[idx].id : Date.now(), nome: document.getElementById("cfgCartaoNome").value || "Cartão", limite: parseFloat(document.getElementById("cfgCartaoLimite").value) || 0, fech: document.getElementById("cfgCartaoFech").value, venc: document.getElementById("cfgCartaoVenc").value, cor: selectedColor, bandeira: document.getElementById("cfgCartaoBandeira").value, prepago: document.getElementById("cfgCartaoPrepago").checked }; if(idx !== "") listCartoes[idx] = c; else listCartoes.push(c); db.cartoes = listCartoes; salvar(); fecharModalCartao(); }
+    function salvarConfigCartao() { const idx = document.getElementById("editCartaoIdx").value; const listCartoes = Array.isArray(db.cartoes) ? db.cartoes : Object.values(db.cartoes || {}); const c = { id: idx !== "" ? listCartoes[idx].id : Date.now(), nome: document.getElementById("cfgCartaoNome").value || "Cartão", limite: parseFloat(document.getElementById("cfgCartaoLimite").value) || 0, fech: document.getElementById("cfgCartaoFech").value, venc: document.getElementById("cfgCartaoVenc").value, cor: selectedColor, bandeira: document.getElementById("cfgCartaoBandeira").value, prepago: document.getElementById("cfgCartaoPrepago").checked, debitoAuto: document.getElementById("cfgCartaoDebitoAuto").checked }; if(idx !== "") listCartoes[idx] = c; else listCartoes.push(c); db.cartoes = listCartoes; salvar(); fecharModalCartao(); }
     function fecharModalCartao() { document.getElementById("modalCartao").style.display = "none"; }
     function excluirCartao() { const idx = document.getElementById("editCartaoIdx").value; let listCartoes = Array.isArray(db.cartoes) ? db.cartoes : Object.values(db.cartoes || {}); listCartoes.splice(idx, 1); db.cartoes = listCartoes; salvar(); fecharModalCartao(); }
     function carregarTudo() {
@@ -1036,18 +1218,28 @@
     function fecharModalPagarAvulso() { document.getElementById('modalPagarAvulso').style.display = 'none'; }
     function togglePago(id) { 
         const mesAtual = document.getElementById("mesSelecao").value; const item = db.meses[mesAtual].itens.find(i => i.id === id); 
-        if(item) { if (item.isPrepago) return; if (!item.p && !item.metodo.startsWith('card_')) { itemPagarAvulsoId = id; document.getElementById('textoPagamentoAvulso').innerHTML = `Lançamento: <b style="color:white;">${item.d}</b><br>Valor: <b style="color:var(--accent); font-size:18px;">${fM(item.v)}</b>`; let opts = `<option value="">Apenas marcar como pago (já debitado / não debitar)</option>`; const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); if(listContas.length > 0) listContas.forEach(c => { if(c) opts += `<option value="${c.id}">🏦 ${c.b} (Saldo: ${fM(c.s)})</option>`; }); document.getElementById('selectContaPagamentoAvulso').innerHTML = opts; document.getElementById('modalPagarAvulso').style.display = 'flex'; } else { item.p = !item.p; salvar(); } } 
+        if(item) { if (item.isPrepago) return; if (!item.p && !item.metodo.startsWith('card_')) { itemPagarAvulsoId = id; document.getElementById('textoPagamentoAvulso').innerHTML = `Lançamento: <b style="color:white;">${escapeHtml(item.d)}</b><br>Valor: <b style="color:var(--accent); font-size:18px;">${fM(item.v)}</b>`; let opts = `<option value="">Apenas marcar como pago (já debitado / não debitar)</option>`; const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); if(listContas.length > 0) listContas.forEach(c => { if(c) opts += `<option value="${c.id}">🏦 ${escapeHtml(c.b)} (Saldo: ${fM(c.s)})</option>`; }); document.getElementById('selectContaPagamentoAvulso').innerHTML = opts; document.getElementById('modalPagarAvulso').style.display = 'flex'; } else { item.p = !item.p; salvar(); } } 
     }
     function confirmarPagamentoAvulso() {
+        if (acaoEmAndamento) return;
+        const btn = document.getElementById('btnConfirmarPagAvulso');
+        acaoEmAndamento = true; if (btn) btn.disabled = true;
         const ccId = document.getElementById('selectContaPagamentoAvulso').value; const mesAtual = document.getElementById("mesSelecao").value; const item = db.meses[mesAtual].itens.find(i => i.id === itemPagarAvulsoId);
         if(item) { if (ccId) { const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); const bank = listContas.find(c => c && c.id == ccId); if (bank) { bank.s -= item.v; if(!bank.history) bank.history = []; bank.history.unshift({ v: -item.v, d: new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}) + " (Pgto: " + item.d + ")", mes: mesAtual }); item.metodo = `cc_${bank.id}`; } } item.p = true; salvar(); fecharModalPagarAvulso(); showToast("Pago com sucesso!", "success"); }
+        setTimeout(() => { acaoEmAndamento = false; if (btn) btn.disabled = false; }, 300);
     }
     function fecharModalPagarFatura() { document.getElementById('modalPagarFatura').style.display = 'none'; }
-    function pagarFaturaInteira(cartaoId) { const mesAtual = document.getElementById("mesSelecao").value; const itens = db.meses[mesAtual].itens.filter(i => i.metodo === `card_${cartaoId}` && !i.p); valorFaturaSelecionada = itens.reduce((a, b) => a + b.v, 0); cartaoFaturaSelecionado = cartaoId; document.getElementById('textoPagamentoFatura').innerHTML = `Valor total em aberto: <b style="color:white; font-size:18px;">${fM(valorFaturaSelecionada)}</b>`; const select = document.getElementById('selectContaPagamentoFatura'); let opts = `<option value="">Apenas marcar como paga (sem debitar)</option>`; const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); if(listContas.length > 0) listContas.forEach(c => { if(c) opts += `<option value="${c.id}">${c.b} (Saldo: ${fM(c.s)})</option>`; }); select.innerHTML = opts; document.getElementById('modalPagarFatura').style.display = 'flex'; }
-    function confirmarPagamentoFatura() { const ccId = document.getElementById('selectContaPagamentoFatura').value; const mesAtual = document.getElementById("mesSelecao").value; if (ccId) { const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); const bank = listContas.find(c => c && c.id == ccId); if (bank) { bank.s -= valorFaturaSelecionada; if(!bank.history) bank.history = []; bank.history.unshift({ v: -valorFaturaSelecionada, d: new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}) + " (Pgto Fatura)", mes: mesAtual }); } } db.meses[mesAtual].itens.forEach(i => { if(i.metodo === `card_${cartaoFaturaSelecionado}`) i.p = true; }); salvar(); fecharModalPagarFatura(); showToast("Fatura Paga!", "success"); }
+    function pagarFaturaInteira(cartaoId) { const mesAtual = document.getElementById("mesSelecao").value; const itens = db.meses[mesAtual].itens.filter(i => i.metodo === `card_${cartaoId}` && !i.p); valorFaturaSelecionada = itens.reduce((a, b) => a + b.v, 0); cartaoFaturaSelecionado = cartaoId; document.getElementById('textoPagamentoFatura').innerHTML = `Valor total em aberto: <b style="color:white; font-size:18px;">${fM(valorFaturaSelecionada)}</b>`; const select = document.getElementById('selectContaPagamentoFatura'); let opts = `<option value="">Apenas marcar como paga (sem debitar)</option>`; const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); if(listContas.length > 0) listContas.forEach(c => { if(c) opts += `<option value="${c.id}">${escapeHtml(c.b)} (Saldo: ${fM(c.s)})</option>`; }); select.innerHTML = opts; document.getElementById('modalPagarFatura').style.display = 'flex'; }
+    function confirmarPagamentoFatura() {
+        if (acaoEmAndamento) return;
+        const btn = document.getElementById('btnConfirmarPagFatura');
+        acaoEmAndamento = true; if (btn) btn.disabled = true;
+        const ccId = document.getElementById('selectContaPagamentoFatura').value; const mesAtual = document.getElementById("mesSelecao").value; if (ccId) { const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); const bank = listContas.find(c => c && c.id == ccId); if (bank) { bank.s -= valorFaturaSelecionada; if(!bank.history) bank.history = []; bank.history.unshift({ v: -valorFaturaSelecionada, d: new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}) + " (Pgto Fatura)", mes: mesAtual }); } } db.meses[mesAtual].itens.forEach(i => { if(i.metodo === `card_${cartaoFaturaSelecionado}`) i.p = true; }); salvar(); fecharModalPagarFatura(); showToast("Fatura Paga!", "success");
+        setTimeout(() => { acaoEmAndamento = false; if (btn) btn.disabled = false; }, 300);
+    }
     function exportarCSV() { const mesAtual = document.getElementById("mesSelecao").value; const itens = db.meses[mesAtual]?.itens || []; let csvContent = "\uFEFFData/Descricao;Tipo;Essencial;Valor;Status\n"; itens.forEach(i => { const tipo = i.cat === 'fixo' ? 'Fixo' : (i.cat === 'parc' ? 'Parcelado' : 'Único'); const ess = i.essencial !== false ? 'Sim' : 'Nao'; const valorFormatado = (-i.v).toFixed(2).replace('.', ','); const status = i.p ? 'Concluido' : 'Pendente'; csvContent += `${i.d.replace(/;/g, ',')};${tipo};${ess};${valorFormatado};${status}\n`; }); const file = new File([csvContent], `Extrato_Junks_${mesAtual}.csv`, { type: 'text/csv' }); if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }); else { const a = document.createElement('a'); a.href = window.URL.createObjectURL(file); a.download = `Extrato_Junks_${mesAtual}.csv`; a.click(); } }
     async function exportarDadosSafe() { const mesAtual = document.getElementById("mesSelecao").value; const dataStr = JSON.stringify(db, null, 2); const fileName = `Junks_Backup_${mesAtual}.json`; if (navigator.canShare && navigator.canShare({ files: [new File([dataStr], fileName, {type: 'application/json'})] })) { try { await navigator.share({ files: [new File([dataStr], fileName, {type: 'application/json'})] }); return; } catch (e) {} } try { await navigator.clipboard.writeText(dataStr); showToast("Backup copiado para a área de transferência."); } catch (err) { alert("Erro ao gerar backup."); } }
-    function importarDados(input) { const file = input.files[0]; if(!file) return; const reader = new FileReader(); reader.onload = function(e) { try { const iD = JSON.parse(e.target.result); if(confirm("ATENÇÃO: Substituir dados atuais pelo backup importado?")) { db = iD; salvar(); } } catch(err) { alert("Erro ao ler backup!"); } }; reader.readAsText(file); input.value = ''; }
+    function importarDados(input) { const file = input.files[0]; if(!file) return; const reader = new FileReader(); reader.onload = function(e) { try { const iD = JSON.parse(e.target.result); if(confirm("ATENÇÃO: Substituir dados atuais pelo backup importado?")) { localStorage.setItem('junks_db_backup_auto', JSON.stringify(db)); db = normalizarEsquemaDb(iD); salvar(); } } catch(err) { alert("Erro ao ler backup!"); } }; reader.readAsText(file); input.value = ''; }
 
     const bankStyles = {
         'nubank': { c: '#8A05BE', t: '#fff', svg: '<i class="ibb-nubank"></i>' }, 'itau': { c: '#EC7000', t: '#fff', svg: '<i class="ibb-itau"></i>' }, 'bb': { c: '#FCEB00', t: '#0038A8', svg: '<i class="ibb-banco-brasil"></i>' }, 'bradesco': { c: '#CC092F', t: '#fff', svg: '<i class="ibb-bradesco"></i>' }, 'santander': { c: '#EC0000', t: '#fff', svg: '<i class="ibb-santander"></i>' }, 'inter': { c: '#FF7A00', t: '#fff', svg: '<i class="ibb-inter"></i>' }, 'c6': { c: '#242424', t: '#fff', svg: '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="12" r="4.5"/><circle cx="15" cy="12" r="4.5"/></svg>' }, 'caixa': { c: '#005CA9', t: '#fff', svg: '<i class="ibb-caixa"></i>' }, 'sicredi': { c: '#32A041', t: '#fff', svg: '<i class="ibb-sicredi"></i>' }, 'outro': { c: '#475569', t: '#fff', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 10h16v10H4zM12 3l8 5H4z"/></svg>' }
@@ -1068,7 +1260,7 @@
             const badgeClass = lucroEmReais >= 0 ? "badge-green" : "badge-red"; const sinal = lucroEmReais >= 0 ? "+" : "";
             let pvpCalculado = f.vpa && f.vpa > 0 ? (f.atual / f.vpa).toFixed(2) : (f.pvp ? f.pvp.toFixed(2) : '--');
             let pvpColor = (pvpCalculado !== '--' && parseFloat(pvpCalculado) <= 1.05) ? 'var(--accent)' : 'var(--danger)';
-            if(fiiL) fiiL.innerHTML += `<div class="asset-card-item"><div class="asset-card-header"><div style="display:flex; align-items:center;"><div class="fii-icon-box">${f.ticker.replace(/[0-9]/g, '')}</div><div><b style="font-size:17px; color:white;">${f.ticker}</b><br><span style="color:var(--sub); font-size:10px; font-weight:700;">Cota Atual B3: <b style="color:white;">${fM(f.atual)}</b></span></div></div><div style="display:flex; gap: 8px;"><button onclick="abrirModalEditFii(${f.id})" style="background:rgba(255,204,0,0.1); border:1px solid rgba(255,204,0,0.3); color:var(--euro); width:32px; height:32px; border-radius:10px; padding:0;">✏️</button><button onclick="delFii(${f.id})" style="background:rgba(255,82,82,0.1); border:1px solid rgba(255,82,82,0.3); color:var(--danger); width:32px; height:32px; border-radius:10px; padding:0;">🗑️</button></div></div><div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-bottom: 15px;"><div><span class="dash-label">Posição</span><b style="color:white; font-size:13px;">${String(f.qtd).padStart(2, '0')} ct</b></div><div style="text-align:center;"><span class="dash-label">PM</span><b style="color:white; font-size:13px;">${fM(f.pm)}</b></div><div style="text-align:center;"><span class="dash-label">P/VP</span><b style="color:${pvpColor}; font-size:13px;">${pvpCalculado}</b></div><div style="text-align:right;"><span class="dash-label">Aplicado</span><b style="color:white; font-size:13px;">${fM(valCusto)}</b></div></div><div style="display:flex; justify-content:space-between; align-items:center; margin-top: 15px; padding-top: 15px; border-top: 1px dashed rgba(255,255,255,0.05);"><div style="display:flex; flex-direction:column;"><span class="dash-label" style="color:white;">Variação</span><div style="display:flex; align-items:center; margin-top:2px;"><b style="font-size:14px; color: ${lucroEmReais>=0 ? 'var(--accent)' : 'var(--danger)'};">${sinal}${fM(lucroEmReais)}</b><span class="dash-badge ${badgeClass}">${sinal}${variacaoPerc.toFixed(2)}%</span></div></div><div style="text-align:right;"><span class="dash-label" style="color:white;">Valor Atual</span><b style="font-size:18px; color:white;">${fM(valAtual)}</b></div></div><div class="fii-proventos-box"><div><small style="color:var(--sub); font-size:10px; font-weight:700;">Provento Declarado / DY Mês</small><br><span style="color:var(--text); font-size:12px; font-weight:800;">${divYieldPerc.toFixed(2)}% <span style="font-weight:400; color:var(--sub);">(${fM(f.rendimentoPorCota || 0)} p/ cota)</span></span></div><div style="display:flex; align-items:center; gap:12px;"><b style="font-size:18px; color:var(--accent);">${fM(rendMensalExato)}</b></div></div></div>`;
+            if(fiiL) fiiL.innerHTML += `<div class="asset-card-item"><div class="asset-card-header"><div style="display:flex; align-items:center;"><div class="fii-icon-box">${escapeHtml(f.ticker.replace(/[0-9]/g, ''))}</div><div><b style="font-size:17px; color:white;">${escapeHtml(f.ticker)}</b><br><span style="color:var(--sub); font-size:10px; font-weight:700;">Cota Atual B3: <b style="color:white;">${fM(f.atual)}</b></span></div></div><div style="display:flex; gap: 8px;"><button onclick="abrirModalEditFii(${f.id})" style="background:rgba(255,204,0,0.1); border:1px solid rgba(255,204,0,0.3); color:var(--euro); width:32px; height:32px; border-radius:10px; padding:0;">✏️</button><button onclick="delFii(${f.id})" style="background:rgba(255,82,82,0.1); border:1px solid rgba(255,82,82,0.3); color:var(--danger); width:32px; height:32px; border-radius:10px; padding:0;">🗑️</button></div></div><div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-bottom: 15px;"><div><span class="dash-label">Posição</span><b style="color:white; font-size:13px;">${String(f.qtd).padStart(2, '0')} ct</b></div><div style="text-align:center;"><span class="dash-label">PM</span><b style="color:white; font-size:13px;">${fM(f.pm)}</b></div><div style="text-align:center;"><span class="dash-label">P/VP</span><b style="color:${pvpColor}; font-size:13px;">${pvpCalculado}</b></div><div style="text-align:right;"><span class="dash-label">Aplicado</span><b style="color:white; font-size:13px;">${fM(valCusto)}</b></div></div><div style="display:flex; justify-content:space-between; align-items:center; margin-top: 15px; padding-top: 15px; border-top: 1px dashed rgba(255,255,255,0.05);"><div style="display:flex; flex-direction:column;"><span class="dash-label" style="color:white;">Variação</span><div style="display:flex; align-items:center; margin-top:2px;"><b style="font-size:14px; color: ${lucroEmReais>=0 ? 'var(--accent)' : 'var(--danger)'};">${sinal}${fM(lucroEmReais)}</b><span class="dash-badge ${badgeClass}">${sinal}${variacaoPerc.toFixed(2)}%</span></div></div><div style="text-align:right;"><span class="dash-label" style="color:white;">Valor Atual</span><b style="font-size:18px; color:white;">${fM(valAtual)}</b></div></div><div class="fii-proventos-box"><div><small style="color:var(--sub); font-size:10px; font-weight:700;">Provento Declarado / DY Mês</small><br><span style="color:var(--text); font-size:12px; font-weight:800;">${divYieldPerc.toFixed(2)}% <span style="font-weight:400; color:var(--sub);">(${fM(f.rendimentoPorCota || 0)} p/ cota)</span></span></div><div style="display:flex; align-items:center; gap:12px;"><b style="font-size:18px; color:var(--accent);">${fM(rendMensalExato)}</b></div></div></div>`;
         });
         const variacaoGlobalRS = totalFiisVal - totalFiisPM; const variacaoGlobalPerc = totalFiisPM > 0 ? (variacaoGlobalRS / totalFiisPM) * 100 : 0;
         const frTotal = document.getElementById("fiiResumoTotal"); if(frTotal) frTotal.innerText = fM(totalFiisVal); const frProv = document.getElementById("fiiResumoProventos"); if(frProv) frProv.innerText = fM(totalDividendosMensais); const frApp = document.getElementById("fiiResumoAplicado"); if(frApp) frApp.innerText = fM(totalFiisPM);
@@ -1078,24 +1270,30 @@
 
         (db.inv || []).forEach(i => {
             if(i.m === 'EUR') tEUR += i.s; else if(i.m === 'USD') tUSD += i.s; else tBRL += i.s;
-            let hH = '<div class="history-line">'; const hF = (i.history || []).filter(h => h.mes === mesAtual); if(hF.length > 0) hF.forEach(h => { hH += `<span class="history-tag">${h.v >= 0 ? '+' : ''}${fM(h.v, i.m)} (${h.d})</span>`; }); else hH += '<span>Sem lançamentos</span>'; hH += '</div>';
+            if (filtroMoedaInv !== 'ALL' && i.m !== filtroMoedaInv) return;
+            let hH = '<div class="history-line">'; const hF = (i.history || []).filter(h => h.mes === mesAtual); if(hF.length > 0) hF.forEach(h => { hH += `<span class="history-tag">${h.v >= 0 ? '+' : ''}${fM(h.v, i.m)} (${escapeHtml(h.d)})</span>`; }); else hH += '<span>Sem lançamentos</span>'; hH += '</div>';
             let cC = i.m === 'EUR' ? 'bank-eur' : (i.m === 'USD' ? 'bank-usd' : 'bank-brl');
-            if(invL) invL.innerHTML += `<div class="bank-item ${cC}"><div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span style="font-weight:700;">${i.b} <small style="color:var(--sub);">(${i.m})</small></span> <b style="font-size:16px;">${fM(i.s, i.m)}</b></div>${hH}<div style="display:flex; gap:5px;"><button class="btn-small" style="background:var(--accent); color:#000;" onclick="addSaldoInv(${i.id})">+ Aporte</button><button class="btn-small" style="color:var(--euro);" onclick="editarSaldoInv(${i.id})">✏️</button><button class="btn-small" style="color:var(--sub);" onclick="limparHistoricoInv(${i.id})">🧹</button><button class="btn-small" style="color:var(--danger);" onclick="delInv(${i.id})">🗑️</button></div></div>`;
+            if(invL) invL.innerHTML += `<div class="bank-item ${cC}"><div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span style="font-weight:700;">${escapeHtml(i.b)} <small style="color:var(--sub);">(${i.m})</small></span> <b style="font-size:16px;">${fM(i.s, i.m)}</b></div>${hH}<div style="display:flex; gap:5px;"><button class="btn-small" style="background:var(--accent); color:#000;" onclick="addSaldoInv(${i.id})">+ Aporte</button><button class="btn-small" style="color:var(--euro);" onclick="editarSaldoInv(${i.id})">✏️</button><button class="btn-small" style="color:var(--sub);" onclick="limparHistoricoInv(${i.id})">🧹</button><button class="btn-small" style="color:var(--danger);" onclick="delInv(${i.id})">🗑️</button></div></div>`;
         });
         const pb = document.getElementById("patBRL"); if(pb) pb.innerText = fM(tBRL); const pe = document.getElementById("patEUR"); if(pe) pe.innerText = fM(tEUR, 'EUR'); const pec = document.getElementById("patEUR_Convertido"); if(pec) pec.innerText = `≈ ${fM(tEUR * cotaEuro)}`; const pu = document.getElementById("patUSD"); if(pu) pu.innerText = fM(tUSD, 'USD'); const puc = document.getElementById("patUSD_Convertido"); if(puc) puc.innerText = `≈ ${fM(tUSD * cotaUsd)}`;
+        const pCons = document.getElementById("patConsolidadoBRL");
+        if (pCons) {
+            const totalConsolidado = tBRL + (tUSD * cotaUsd) + (tEUR * cotaEuro);
+            pCons.innerText = `Consolidado estimado: ${fM(totalConsolidado)} (câmbio atual/cache)`;
+        }
 
         const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {});
         listContas.forEach(c => {
             if(!c) return;
-            let hH = '<div class="history-line">'; const hF = (c.history || []).filter(h => h.mes === mesAtual); if(hF.length > 0) hF.forEach(h => { hH += `<span class="history-tag">${h.v >= 0 ? '+' : ''}${fM(h.v)} (${h.d})</span>`; }); else hH += '<span>Sem lançamentos</span>'; hH += '</div>';
+            let hH = '<div class="history-line">'; const hF = (c.history || []).filter(h => h.mes === mesAtual); if(hF.length > 0) hF.forEach(h => { hH += `<span class="history-tag">${h.v >= 0 ? '+' : ''}${fM(h.v)} (${escapeHtml(h.d)})</span>`; }); else hH += '<span>Sem lançamentos</span>'; hH += '</div>';
             const bStyle = bankStyles[c.icon || 'outro'];
-            if(contasList) contasList.innerHTML += `<div class="bank-item bank-brl" style="border-left-color: ${bStyle.c} !important;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><div style="display:flex; align-items:center;"><div class="bank-icon-box" style="background: ${bStyle.c}; color: ${bStyle.t};">${bStyle.svg}</div><span style="font-weight:700;">${c.b}</span></div><b style="font-size:16px;">${fM(c.s)}</b></div>${hH}<div style="display:flex; gap:5px;"><button class="btn-small" style="background:var(--accent); color:#000;" onclick="addSaldoConta(${c.id})">+ Receita</button><button class="btn-small" style="color:var(--euro);" onclick="editarSaldoConta(${c.id})">✏️</button><button class="btn-small" style="color:var(--sub);" onclick="limparHistoricoConta(${c.id})">🧹</button><button class="btn-small" style="color:var(--danger);" onclick="delConta(${c.id})">🗑️</button></div></div>`;
+            if(contasList) contasList.innerHTML += `<div class="bank-item bank-brl" style="border-left-color: ${bStyle.c} !important;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><div style="display:flex; align-items:center;"><div class="bank-icon-box" style="background: ${bStyle.c}; color: ${bStyle.t};">${bStyle.svg}</div><span style="font-weight:700;">${escapeHtml(c.b)}</span></div><b style="font-size:16px;">${fM(c.s)}</b></div>${hH}<div style="display:flex; gap:5px;"><button class="btn-small" style="background:var(--accent); color:#000;" onclick="addSaldoConta(${c.id})">+ Receita</button><button class="btn-small" style="color:var(--euro);" onclick="editarSaldoConta(${c.id})">✏️</button><button class="btn-small" style="color:var(--sub);" onclick="limparHistoricoConta(${c.id})">🧹</button><button class="btn-small" style="color:var(--danger);" onclick="delConta(${c.id})">🗑️</button></div></div>`;
         });
 
         let selH = `<option value="" disabled selected>🏦 Selecione de onde vai sair...</option><option value="avulso">⏳ Avulso (Sem debitar conta)</option>`;
-        if (listContas.length > 0) { selH += `<optgroup label="💳 Contas Correntes">`; listContas.forEach(c => { if(c) selH += `<option value="cc_${c.id}">🏦 ${c.b}</option>`; }); selH += `</optgroup>`; }
+        if (listContas.length > 0) { selH += `<optgroup label="💳 Contas Correntes">`; listContas.forEach(c => { if(c) selH += `<option value="cc_${c.id}">🏦 ${escapeHtml(c.b)}</option>`; }); selH += `</optgroup>`; }
         const listCartoes = Array.isArray(db.cartoes) ? db.cartoes : Object.values(db.cartoes || {});
-        if (listCartoes.length > 0) { selH += `<optgroup label="💳 Cartões de Crédito / Pré-Pago">`; listCartoes.forEach(c => { if(c) selH += `<option value="card_${c.id}">💳 ${c.nome}${c.prepago ? ' (Débito)' : ''}</option>`; }); selH += `</optgroup>`; }
+        if (listCartoes.length > 0) { selH += `<optgroup label="💳 Cartões de Crédito / Pré-Pago">`; listCartoes.forEach(c => { if(c) selH += `<option value="card_${c.id}">💳 ${escapeHtml(c.nome)}${c.prepago ? ' (Débito)' : ''}</option>`; }); selH += `</optgroup>`; }
         
         const [anoSelStr, mesSelStr] = mesAtual.split("-"); const anoSelNum = parseInt(anoSelStr); const mesSelNum = parseInt(mesSelStr); let a = anoSelNum; let m = mesSelNum + 1; if(m > 12) { m = 1; a++; } let mesFuturo = `${a}-${String(m).padStart(2, '0')}`;
         let totFat = 0, totCnt = 0;
@@ -1105,8 +1303,8 @@
             const isPrepago = c.prepago || false; const itensAtual = (mesAtivo.itens || []).filter(i => i.metodo === `card_${c.id}`); const itensFiltrados = itensAtual.filter(passaFiltro);
             if (isPrepago) {
                 const totalGastoMes = itensAtual.reduce((a, b) => a + b.v, 0); 
-                const extratoHtml = itensFiltrados.map(i => `<div class="item"><div style="display:flex; align-items:center;"><button class="btn-check" style="cursor:default;"><span class="badge-pago">✅ PAGO</span></button><div class="item-info"><span>${i.d}</span><div><span class="tag tag-unico">DÉBITO</span>${i.essencial !== false ? '<span class="tag tag-ess">ESSENCIAL</span>' : ''}</div></div></div><div class="item-value-box"><b style="color:white;">-${fM(i.v)}</b><div style="display:flex; gap:2px;"><button onclick="editarGasto(${i.id})" style="background:none; color:var(--euro); font-size:14px; padding:0 4px;">✏️</button><button onclick="delGasto(${i.id})" style="background:none; color:white; font-size:16px; padding:0 4px;">🗑️</button></div></div></div>`).join('');
-                if(containerCartoes) containerCartoes.innerHTML += `<div class="cartao-fisico" style="background:${c.cor}"><span class="config-btn" onclick="abrirModalCartao(${idx})">⚙️</span><div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top: 15px;"><div><div style="background:rgba(255,204,0,0.2); color:var(--euro); padding:4px 8px; border-radius:6px; font-size:9px; font-weight:800; width:fit-content; margin-bottom:8px; border: 1px dashed var(--euro);">💳 CONTA DÉBITO EMPRESA</div><div style="margin-bottom: 6px;">${getBandeiraLogo(c.bandeira)}</div><div style="font-size:12px; font-weight:700;">${c.nome.toUpperCase()}</div><div style="font-size:24px; font-weight:800; margin:4px 0 0 0; color: white;">${fM(c.limite)} <small style="font-size:10px; font-weight:400; color:var(--sub);">SALDO</small></div></div></div><div style="display:flex; justify-content:space-between; font-size:10px; align-items:center; margin-top: 15px;"><span>GASTO NO MÊS: ${fM(totalGastoMes)}</span><span onclick="toggleFatura(${c.id})" style="text-decoration:underline; cursor:pointer; margin-right: 40px;">${faturasVisiveis[c.id] ? 'FECHAR EXTRATO' : 'VER EXTRATO'}</span></div><button class="btn-quick-add" onclick="prepararLancamentoCartao(${c.id})">+</button><button class="btn-add-saldo-inline" onclick="addSaldoCartaoPrepago(${c.id})">+ ADICIONAR SALDO</button><div id="fat_${c.id}" style="display:${faturasVisiveis[c.id]?'block':'none'}; margin-top:15px; border-top:1px solid rgba(255,255,255,0.15); padding-top:12px;">${extratoHtml}</div></div>`;
+                const extratoHtml = itensFiltrados.map(i => `<div class="item"><div style="display:flex; align-items:center;"><button class="btn-check" style="cursor:default;"><span class="badge-pago">✅ PAGO</span></button><div class="item-info"><span>${escapeHtml(i.d)}</span><div><span class="tag tag-unico">DÉBITO</span>${i.essencial !== false ? '<span class="tag tag-ess">ESSENCIAL</span>' : ''}</div></div></div><div class="item-value-box"><b style="color:white;">-${fM(i.v)}</b><div style="display:flex; gap:2px;"><button onclick="editarGasto(${i.id})" style="background:none; color:var(--euro); font-size:14px; padding:0 4px;">✏️</button><button onclick="delGasto(${i.id})" style="background:none; color:white; font-size:16px; padding:0 4px;">🗑️</button></div></div></div>`).join('');
+                if(containerCartoes) containerCartoes.innerHTML += `<div class="cartao-fisico" style="background:${c.cor}"><span class="config-btn" onclick="abrirModalCartao(${idx})">⚙️</span><div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top: 15px;"><div><div style="background:rgba(255,204,0,0.2); color:var(--euro); padding:4px 8px; border-radius:6px; font-size:9px; font-weight:800; width:fit-content; margin-bottom:8px; border: 1px dashed var(--euro);">💳 CONTA DÉBITO EMPRESA</div><div style="margin-bottom: 6px;">${getBandeiraLogo(c.bandeira)}</div><div style="font-size:12px; font-weight:700;">${escapeHtml(c.nome.toUpperCase())}</div><div style="font-size:24px; font-weight:800; margin:4px 0 0 0; color: white;">${fM(c.limite)} <small style="font-size:10px; font-weight:400; color:var(--sub);">SALDO</small></div></div></div><div style="display:flex; justify-content:space-between; font-size:10px; align-items:center; margin-top: 15px;"><span>GASTO NO MÊS: ${fM(totalGastoMes)}</span><span onclick="toggleFatura(${c.id})" style="text-decoration:underline; cursor:pointer; margin-right: 40px;">${faturasVisiveis[c.id] ? 'FECHAR EXTRATO' : 'VER EXTRATO'}</span></div><button class="btn-quick-add" onclick="prepararLancamentoCartao(${c.id})">+</button><button class="btn-add-saldo-inline" onclick="addSaldoCartaoPrepago(${c.id})">+ ADICIONAR SALDO</button><div id="fat_${c.id}" style="display:${faturasVisiveis[c.id]?'block':'none'}; margin-top:15px; border-top:1px solid rgba(255,255,255,0.15); padding-top:12px;">${extratoHtml}</div></div>`;
             } else {
                 const somaMesAtual = itensAtual.reduce((a, b) => a + b.v, 0); totFat += somaMesAtual; const faturaPaga = itensAtual.length > 0 && itensAtual.every(i => i.p);
                 let limiteBloqueado = 0; Object.keys(db.meses).forEach(mKey => { (db.meses[mKey].itens || []).forEach(i => { if (i.metodo === `card_${c.id}` && !i.p) { if (i.cat === 'parc' || i.cat === 'unico') limiteBloqueado += i.v; else if (i.cat === 'fixo' && mKey === mesAtual) limiteBloqueado += i.v; } }); });
@@ -1115,8 +1313,9 @@
                 const limiteTotal = parseFloat(c.limite) || 1; let pctUso = Math.min(100, (limiteBloqueado / limiteTotal) * 100); const barClass = pctUso >= 80 ? 'danger' : '';
                 let isFechada = db.meses[mesAtual].fechamentos && db.meses[mesAtual].fechamentos[c.id];
                 let statusHtml = (faturaPaga && itensAtual.length > 0) ? `<span class="status-fatura status-melhor-dia" style="border:none; background:transparent; cursor:default;">✅ LANÇAMENTOS PAGOS</span>` : (isFechada ? `<span class="status-fatura status-fechada" onclick="toggleStatusFatura(${c.id})">🔒 FECHADA</span>` : `<span class="status-fatura status-aberta" onclick="toggleStatusFatura(${c.id})">🟢 ABERTA</span>`);
-                const faturaHtml = itensFiltrados.map(i => `<div class="item"><div style="display:flex; align-items:center;"><button class="btn-check" onclick="togglePago(${i.id})">${i.p ? '<span class="badge-pago">✅ PAGO</span>' : '🔲'}</button><div class="item-info"><span>${i.d}</span><div><span class="tag ${i.cat==='fixo'?'tag-fixo':(i.cat==='parc'?'tag-parc':'tag-unico')}">${i.cat==='fixo'?'FIXO':(i.cat==='parc'?'PARCELADO':'ÚNICO')}</span>${i.essencial !== false ? '<span class="tag tag-ess">ESSENCIAL</span>' : ''}</div></div></div><div class="item-value-box"><b>${fM(i.v)}</b><div style="display:flex; gap:2px;"><button onclick="editarGasto(${i.id})" style="background:none; color:var(--euro); font-size:14px; padding:0 4px;">✏️</button><button onclick="delGasto(${i.id})" style="background:none; color:white; font-size:16px; padding:0 4px;">🗑️</button></div></div></div>`).join('');
-                if(containerCartoes) containerCartoes.innerHTML += `<div class="cartao-fisico" style="background:${c.cor}"><span class="config-btn" onclick="abrirModalCartao(${idx})">⚙️</span>${statusHtml}<div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top: 25px;"><div><div style="margin-bottom: 6px;">${getBandeiraLogo(c.bandeira)}</div><div style="font-size:12px; font-weight:700;">${c.nome.toUpperCase()}</div><div style="font-size:24px; font-weight:800; margin:4px 0 0 0; color: ${faturaPaga && itensAtual.length > 0 ? 'var(--accent)' : 'white'};">${fM(somaMesAtual)}</div></div><div style="font-size: 10px; color: rgba(255,255,255,0.6); padding-bottom: 4px; text-align:right;">🔭 Próx. Mês: <b style="color: white;">${fM(proxFatura)}</b></div></div><div class="limit-bar-bg"><div class="limit-bar-fill ${barClass}" style="width: ${pctUso}%"></div></div><div style="display:flex; justify-content:space-between; font-size:10px; align-items:center;"><span>LIMITE USADO: ${pctUso.toFixed(1)}% | DISP: ${fM(c.limite - limiteBloqueado)}</span><span onclick="toggleFatura(${c.id})" style="text-decoration:underline; cursor:pointer; margin-right: 40px;">${faturasVisiveis[c.id] ? 'FECHAR' : 'VER LANÇAMENTOS'}</span></div><button class="btn-quick-add" onclick="prepararLancamentoCartao(${c.id})">+</button>${itensAtual.length > 0 && !faturaPaga ? `<button class="btn-pagar-card-inline" onclick="pagarFaturaInteira(${c.id})">✅ PAGAR FATURA</button>` : ''}<div id="fat_${c.id}" style="display:${faturasVisiveis[c.id]?'block':'none'}; margin-top:15px; border-top:1px solid rgba(255,255,255,0.15); padding-top:12px;">${faturaHtml}</div></div>`;
+                let debitoAutoBadge = c.debitoAuto ? `<span class="tag tag-ess" style="margin-left:6px;">⏳ DÉBITO AUTO</span>` : '';
+                const faturaHtml = itensFiltrados.map(i => `<div class="item"><div style="display:flex; align-items:center;"><button class="btn-check" onclick="togglePago(${i.id})">${i.p ? '<span class="badge-pago">✅ PAGO</span>' : '🔲'}</button><div class="item-info"><span>${escapeHtml(i.d)}</span><div><span class="tag ${i.cat==='fixo'?'tag-fixo':(i.cat==='parc'?'tag-parc':'tag-unico')}">${i.cat==='fixo'?'FIXO':(i.cat==='parc'?'PARCELADO':'ÚNICO')}</span>${i.essencial !== false ? '<span class="tag tag-ess">ESSENCIAL</span>' : ''}</div></div></div><div class="item-value-box"><b>${fM(i.v)}</b><div style="display:flex; gap:2px;"><button onclick="editarGasto(${i.id})" style="background:none; color:var(--euro); font-size:14px; padding:0 4px;">✏️</button><button onclick="delGasto(${i.id})" style="background:none; color:white; font-size:16px; padding:0 4px;">🗑️</button></div></div></div>`).join('');
+                if(containerCartoes) containerCartoes.innerHTML += `<div class="cartao-fisico" style="background:${c.cor}"><span class="config-btn" onclick="abrirModalCartao(${idx})">⚙️</span>${statusHtml}<div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top: 25px;"><div><div style="margin-bottom: 6px;">${getBandeiraLogo(c.bandeira)}</div><div style="font-size:12px; font-weight:700;">${escapeHtml(c.nome.toUpperCase())}${debitoAutoBadge}</div><div style="font-size:24px; font-weight:800; margin:4px 0 0 0; color: ${faturaPaga && itensAtual.length > 0 ? 'var(--accent)' : 'white'};">${fM(somaMesAtual)}</div></div><div style="font-size: 10px; color: rgba(255,255,255,0.6); padding-bottom: 4px; text-align:right;">🔭 Próx. Mês: <b style="color: white;">${fM(proxFatura)}</b></div></div><div class="limit-bar-bg"><div class="limit-bar-fill ${barClass}" style="width: ${pctUso}%"></div></div><div style="display:flex; justify-content:space-between; font-size:10px; align-items:center;"><span>LIMITE USADO: ${pctUso.toFixed(1)}% | DISP: ${fM(c.limite - limiteBloqueado)}</span><span onclick="toggleFatura(${c.id})" style="text-decoration:underline; cursor:pointer; margin-right: 40px;">${faturasVisiveis[c.id] ? 'FECHAR' : 'VER LANÇAMENTOS'}</span></div><button class="btn-quick-add" onclick="prepararLancamentoCartao(${c.id})">+</button>${itensAtual.length > 0 && !faturaPaga ? `<button class="btn-pagar-card-inline" onclick="pagarFaturaInteira(${c.id})">✅ PAGAR FATURA</button>` : ''}<div id="fat_${c.id}" style="display:${faturasVisiveis[c.id]?'block':'none'}; margin-top:15px; border-top:1px solid rgba(255,255,255,0.15); padding-top:12px;">${faturaHtml}</div></div>`;
             }
         });
 
@@ -1129,9 +1328,9 @@
             containerGastos.innerHTML = `<div class="section-title">Lançamentos Avulsos / Contas Correntes</div>`;
             outrosFiltrados.forEach(i => { 
                 let nomeTag = i.cat==='fixo'?'FIXO':(i.cat==='parc'?'PARCELADO':'ÚNICO');
-                if (i.metodo.startsWith('cc_')) { const b = listContas.find(x => x && x.id == i.metodo.split('_')[1]); if (b) { const bS = bankStyles[b.icon || 'outro']; nomeTag = `<span class="tag-icon" style="background:${bS.c}; color: ${bS.t};">${bS.svg}</span>` + nomeTag + ` • ${b.b.toUpperCase()}`; } } else nomeTag = `⏳ ` + nomeTag + ` • AVULSO`;
+                if (i.metodo.startsWith('cc_')) { const b = listContas.find(x => x && x.id == i.metodo.split('_')[1]); if (b) { const bS = bankStyles[b.icon || 'outro']; nomeTag = `<span class="tag-icon" style="background:${bS.c}; color: ${bS.t};">${bS.svg}</span>` + nomeTag + ` • ${escapeHtml(b.b.toUpperCase())}`; } } else nomeTag = `⏳ ` + nomeTag + ` • AVULSO`;
                 const essTag = i.essencial !== false ? '<span class="tag tag-ess">ESSENCIAL</span>' : '';
-                containerGastos.innerHTML += `<div class="item"><div style="display:flex; align-items:center;"><button class="btn-check" onclick="togglePago(${i.id})">${i.p ? '<span class="badge-pago">✅ PAGO</span>' : '🔲'}</button><div class="item-info"><span>${i.d}</span><div><span class="tag ${i.cat==='fixo'?'tag-fixo':(i.cat==='parc'?'tag-parc':'tag-unico')}">${nomeTag}</span>${essTag}</div></div></div><div class="item-value-box"><b>${fM(i.v)}</b><div style="display:flex; gap:2px;"><button onclick="editarGasto(${i.id})" style="background:none; color:var(--euro); font-size:14px; padding:0 4px;">✏️</button><button onclick="delGasto(${i.id})" style="background:none; color:var(--danger); font-size:16px; padding:0 4px;">🗑️</button></div></div></div>`; 
+                containerGastos.innerHTML += `<div class="item"><div style="display:flex; align-items:center;"><button class="btn-check" onclick="togglePago(${i.id})">${i.p ? '<span class="badge-pago">✅ PAGO</span>' : '🔲'}</button><div class="item-info"><span>${escapeHtml(i.d)}</span><div><span class="tag ${i.cat==='fixo'?'tag-fixo':(i.cat==='parc'?'tag-parc':'tag-unico')}">${nomeTag}</span>${essTag}</div></div></div><div class="item-value-box"><b>${fM(i.v)}</b><div style="display:flex; gap:2px;"><button onclick="editarGasto(${i.id})" style="background:none; color:var(--euro); font-size:14px; padding:0 4px;">✏️</button><button onclick="delGasto(${i.id})" style="background:none; color:var(--danger); font-size:16px; padding:0 4px;">🗑️</button></div></div></div>`; 
             });
         }
 
