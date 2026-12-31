@@ -93,8 +93,8 @@
         .cartao-fisico { border-radius: 20px; padding: 18px; color: white; position: relative; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.1); min-height: 140px; overflow: hidden; }
         .config-btn { position: absolute; top: 12px; right: 12px; font-size: 16px; opacity: 0.6; cursor: pointer; z-index: 2; }
         .limit-bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.15); border-radius: 3px; margin: 10px 0; overflow: hidden; }
-        .limit-bar-fill { height: 100%; background: var(--accent); transition: width 0.4s ease; }
-        .limit-bar-fill.danger { background: var(--danger); }
+        .limit-bar-fill { height: 100%; background: linear-gradient(90deg, #00c878, var(--accent)); transition: width 0.4s ease; }
+        .limit-bar-fill.danger { background: linear-gradient(90deg, #f97316, var(--danger)); }
         .status-fatura { position: absolute; top: 16px; left: 16px; font-size: 9px; font-weight: 800; padding: 4px 8px; border-radius: 6px; text-transform: uppercase; z-index: 2; cursor: pointer; transition: transform 0.1s; }
         .status-fatura:active { transform: scale(0.95); }
         .status-aberta { background: rgba(59, 130, 246, 0.2); color: var(--blue); border: 1px solid var(--blue); }
@@ -170,6 +170,51 @@
         .live-indicator { display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 242, 152, 0.1); border: 1px solid rgba(0, 242, 152, 0.3); color: var(--accent); font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 8px; text-transform: uppercase; margin-left: auto; }
         .pulse-dot { width: 6px; height: 6px; background-color: var(--accent); border-radius: 50%; box-shadow: 0 0 0 0 rgba(0, 242, 152, 0.7); animation: pulse-green 1.5s infinite; }
         @keyframes pulse-green { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 242, 152, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(0, 242, 152, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 242, 152, 0); } }
+
+        /* Polimento visual, tabular-nums e empty state */
+        .top-bar {
+            position: sticky;
+            top: env(safe-area-inset-top, 0px);
+            z-index: 500;
+            background: rgba(11, 16, 27, 0.84);
+            backdrop-filter: blur(12px);
+            padding: 8px 0;
+            margin-bottom: 12px;
+            border-radius: 16px;
+        }
+        .main-balance h1, .kpi-box b, .dash-val, .dash-val-big, .item-value-box b, .bank-item b, .resumo-line b {
+            font-variant-numeric: tabular-nums;
+        }
+        .card, .asset-card-item, .bank-item {
+            transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+            border-color: rgba(59, 130, 246, 0.28);
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 22px 16px;
+            border-radius: 18px;
+            border: 1px dashed var(--border);
+            color: var(--sub);
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.015);
+            margin-top: 12px;
+        }
+        .empty-state button {
+            width: auto;
+            margin-top: 10px;
+            padding: 8px 14px;
+            font-size: 11px;
+            border-radius: 10px;
+            background: rgba(59, 130, 246, 0.18);
+            color: var(--blue);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+        }
     </style>
 </head>
 <body>
@@ -352,7 +397,7 @@
 
 <div class="container" id="app" style="display: none;">
     
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; gap:12px;">
+    <div class="top-bar" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
         <button onclick="toggleMenu()" style="width: 45px; height: 45px; padding: 0; background: rgba(255,255,255,0.05); color: white; border-radius: 12px; border: 1px solid var(--border); font-size: 22px; display: flex; align-items: center; justify-content: center;">☰</button>
         <div style="display:flex; flex-direction:column; gap:4px; font-size:10px; font-weight:800; background: rgba(255, 255, 255, 0.05); padding: 8px 12px; border-radius: 12px; flex:1;">
             <div>🇪🇺 <span style="color:var(--euro);">1 EUR = </span><span id="euroTaxa" style="color:#fff;">...</span><span id="euroVar" style="margin-left:4px; font-size:9px;"></span></div>
@@ -659,6 +704,15 @@
         render();
     }
 
+    function limparFiltrosLancamentos() {
+        filtroAtual = 'todos';
+        termoBusca = '';
+        const buscaEl = document.getElementById('buscaLancamentos');
+        if (buscaEl) buscaEl.value = '';
+        document.querySelectorAll('#filtroLancamentos .filter-chip').forEach(btn => btn.classList.toggle('active', btn.dataset.filter === 'todos'));
+        render();
+    }
+
     function restaurarBackupAuto() {
         const raw = localStorage.getItem('junks_db_backup_auto');
         if (!raw) return showToast("Nenhum backup automático encontrado.", "info");
@@ -694,7 +748,6 @@
         salvar(true); showToast(`Meta ajustada: ${e}% Essenciais / ${100 - e}% Guardar/Investir.`, "info");
     }
 
-    // MODAL DE APORTE COM ORIGEM, DESTINO (BRL, EUR, USD) E ATALHO FII
     function abrirModalAporteMeta(moedaInicial = 'BRL') {
         const selOrig = document.getElementById('aporteOrigemId');
         const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {});
@@ -1095,7 +1148,6 @@
         const colorSelector = document.getElementById("cartaoColorSelector"); colorSelector.innerHTML = cores.map((cor, i) => `<div class="color-opt ${i===0 ? 'active' : ''}" style="background: ${cor};" data-color="${cor}"></div>`).join('');
         document.querySelectorAll('.color-opt').forEach(opt => opt.addEventListener('click', () => { document.querySelectorAll('.color-opt').forEach(o => o.classList.remove('active')); opt.classList.add('active'); selectedColor = opt.dataset.color; }));
 
-        // Fechar modal com ESC ou clique fora
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 document.querySelectorAll('.modal').forEach(m => { m.style.display = 'none'; });
@@ -1381,6 +1433,8 @@
                 const essTag = i.essencial !== false ? '<span class="tag tag-ess">ESSENCIAL</span>' : '';
                 containerGastos.innerHTML += `<div class="item"><div style="display:flex; align-items:center;"><button class="btn-check" onclick="togglePago(${i.id})">${i.p ? '<span class="badge-pago">✅ PAGO</span>' : '🔲'}</button><div class="item-info"><span>${escapeHtml(i.d)}</span><div><span class="tag ${i.v < 0 ? 'tag-fixo' : (i.cat==='fixo'?'tag-fixo':(i.cat==='parc'?'tag-parc':'tag-unico'))}">${nomeTag}</span>${essTag}</div></div></div><div class="item-value-box"><b style="color:${i.v < 0 ? 'var(--accent)' : 'white'};">${i.v < 0 ? '+' + fM(Math.abs(i.v)) : fM(i.v)}</b><div style="display:flex; gap:2px;"><button onclick="editarGasto(${i.id})" style="background:none; color:var(--euro); font-size:14px; padding:0 4px;">✏️</button><button onclick="delGasto(${i.id})" style="background:none; color:var(--danger); font-size:16px; padding:0 4px;">🗑️</button></div></div></div>`; 
             });
+        } else if (containerGastos && (filtroAtual !== 'todos' || termoBusca !== '')) {
+            containerGastos.innerHTML = `<div class="empty-state">Nenhum lançamento encontrado para o filtro ou busca atual.<br><button onclick="limparFiltrosLancamentos()">Limpar filtro</button></div>`;
         }
 
         const meta = getMetaSalarioMes(mesAtual);
