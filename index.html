@@ -171,16 +171,9 @@
         .pulse-dot { width: 6px; height: 6px; background-color: var(--accent); border-radius: 50%; box-shadow: 0 0 0 0 rgba(0, 242, 152, 0.7); animation: pulse-green 1.5s infinite; }
         @keyframes pulse-green { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 242, 152, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(0, 242, 152, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 242, 152, 0); } }
 
-        /* Polimento visual, tabular-nums e empty state */
+        /* Polimento visual, tabular-nums e empty state (sem topo fixo) */
         .top-bar {
-            position: sticky;
-            top: env(safe-area-inset-top, 0px);
-            z-index: 500;
-            background: rgba(11, 16, 27, 0.84);
-            backdrop-filter: blur(12px);
-            padding: 8px 0;
-            margin-bottom: 12px;
-            border-radius: 16px;
+            margin-bottom: 16px;
         }
         .main-balance h1, .kpi-box b, .dash-val, .dash-val-big, .item-value-box b, .bank-item b, .resumo-line b {
             font-variant-numeric: tabular-nums;
