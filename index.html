@@ -490,6 +490,9 @@
                             <label style="font-size:12px; color:var(--euro); display:flex; align-items:center; gap:6px;">
                                 <input type="checkbox" id="isEssencial" checked style="width:18px; height:18px;"> essencial
                             </label>
+                            <label style="font-size:12px; color:var(--blue); display:flex; align-items:center; gap:6px;">
+                                <input type="checkbox" id="isEstorno" style="width:18px; height:18px;" onchange="atualizarPreviaImpacto()"> estorno / crédito
+                            </label>
                         </div>
                         <button onclick="addGasto()" class="btn-lancar">Lançar</button>
                     </div>
@@ -898,11 +901,27 @@
 
     function atualizarPreviaImpacto() {
         const el = document.getElementById('impactoLancamento'); if (!el) return;
-        const raw = parseFloat(document.getElementById('val').value); const parc = parseInt(document.getElementById('parcelas').value) || 1;
-        if (isNaN(raw) || raw <= 0) { el.innerText = "Digite um valor para simular o impacto no teto essencial."; el.style.color = "var(--sub)"; el.style.borderColor = "var(--border)"; return; }
-        const parcela = raw / parc; const apos = sobraAtualMes - parcela;
-        if (apos >= 0) { el.innerHTML = `✅ Impacto no mês: <b>-${fM(parcela)}</b> • Margem restante: <b style="color:var(--accent);">${fM(apos)}</b>`; el.style.color = "var(--text)"; el.style.borderColor = "rgba(0,242,152,0.35)"; }
-        else { el.innerHTML = `⚠️ Impacto no mês: <b>-${fM(parcela)}</b> • Estoura o teto em <b style="color:var(--danger);">${fM(Math.abs(apos))}</b>`; el.style.color = "var(--text)"; el.style.borderColor = "rgba(255,82,82,0.45)"; }
+        const raw = parseFloat(document.getElementById('val').value);
+        const isEstorno = document.getElementById('isEstorno') && document.getElementById('isEstorno').checked;
+        const parc = parseInt(document.getElementById('parcelas').value) || 1;
+        if (isNaN(raw) || raw === 0) {
+            el.innerText = "Digite um valor para simular o impacto no teto essencial.";
+            el.style.color = "var(--sub)"; el.style.borderColor = "var(--border)";
+            return;
+        }
+        const v = isEstorno ? -Math.abs(raw) : raw;
+        const parcela = v / parc;
+        const apos = sobraAtualMes - parcela;
+        if (parcela < 0) {
+            el.innerHTML = `💚 Estorno/Crédito: <b>+${fM(Math.abs(parcela))}</b> • Margem após ajuste: <b style="color:var(--accent);">${fM(apos)}</b>`;
+            el.style.color = "var(--text)"; el.style.borderColor = "rgba(0,242,152,0.45)";
+        } else if (apos >= 0) {
+            el.innerHTML = `✅ Impacto no mês: <b>-${fM(parcela)}</b> • Margem restante: <b style="color:var(--accent);">${fM(apos)}</b>`;
+            el.style.color = "var(--text)"; el.style.borderColor = "rgba(0,242,152,0.35)";
+        } else {
+            el.innerHTML = `⚠️ Impacto no mês: <b>-${fM(parcela)}</b> • Estoura o teto em <b style="color:var(--danger);">${fM(Math.abs(apos))}</b>`;
+            el.style.color = "var(--text)"; el.style.borderColor = "rgba(255,82,82,0.45)";
+        }
     }
 
     function atualizarPreviaConversao() {
@@ -1112,6 +1131,16 @@
         if(n) { let dt = new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}); if(dateIn) { const [ano, mes, dia] = dateIn.split('-'); dt = `${dia}/${mes}`; } db.inv.push({ id: Date.now(), b: n, s: s, m: m, history: [{ v: s, d: dt, mes: document.getElementById("mesSelecao").value }] }); salvar(); fecharModalInv(); }
     }
     function addSaldoInv(id) { const i = db.inv.find(x => x.id === id); if(!i) return; const v = prompt(`Somar em ${i.b}:`); if(v) { const num = parseFloat(v.replace(',','.')); if (isNaN(num)) return; i.s += num; if(!i.history) i.history = []; i.history.unshift({ v: num, d: new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}), mes: document.getElementById("mesSelecao").value }); salvar(); } }
+    function retirarSaldoInv(id) {
+        const i = db.inv.find(x => x.id === id); if(!i) return;
+        const v = prompt(`Retirar / resgatar de ${i.b} (${i.m}):`);
+        if(v) {
+            const num = Math.abs(parseFloat(v.replace(',','.'))); if (isNaN(num) || num <= 0) return;
+            i.s -= num; if(!i.history) i.history = [];
+            i.history.unshift({ v: -num, d: new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}) + " (Retirada)", mes: document.getElementById("mesSelecao").value });
+            salvar();
+        }
+    }
     function editarSaldoInv(id) { const i = db.inv.find(x => x.id === id); if(!i) return; const novoValorStr = prompt(`Editar saldo atual de "${i.b}":`, i.s); if(novoValorStr !== null) { const novoValor = parseFloat(novoValorStr.replace(',','.')); if(!isNaN(novoValor)) { const diferenca = novoValor - i.s; i.s = novoValor; if(diferenca !== 0) { if(!i.history) i.history = []; i.history.unshift({ v: diferenca, d: new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}) + " (Edição)", mes: document.getElementById("mesSelecao").value }); } salvar(); } } }
     function delInv(id) { if(confirm("Excluir investimento?")) { db.inv = db.inv.filter(x => x.id !== id); salvar(); } }
     function limparHistoricoInv(id) { if(confirm("Limpar histórico?")) { const i = db.inv.find(x => x.id === id); if(i) { i.history = []; salvar(); } } }
@@ -1123,6 +1152,16 @@
         if(n) { let dt = new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}); if(dateIn) { const [ano, mes, dia] = dateIn.split('-'); dt = `${dia}/${mes}`; } const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); listContas.push({ id: Date.now(), b: n, icon: ic, s: s, history: [{ v: s, d: dt, mes: document.getElementById("mesSelecao").value }] }); db.contas = listContas; salvar(); fecharModalConta(); }
     }
     function addSaldoConta(id) { const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); const i = listContas.find(x => x && x.id == id); if(!i) return; const v = prompt(`Adicionar saldo na conta ${i.b}:`); if(v) { const num = parseFloat(v.replace(',','.')); if (isNaN(num)) return; i.s += num; if(!i.history) i.history = []; i.history.unshift({ v: num, d: new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}), mes: document.getElementById("mesSelecao").value }); salvar(); } }
+    function retirarSaldoConta(id) {
+        const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); const i = listContas.find(x => x && x.id == id); if(!i) return;
+        const v = prompt(`Retirar / descontar de ${i.b}:`);
+        if(v) {
+            const num = Math.abs(parseFloat(v.replace(',','.'))); if (isNaN(num) || num <= 0) return;
+            i.s -= num; if(!i.history) i.history = [];
+            i.history.unshift({ v: -num, d: new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}) + " (Saída)", mes: document.getElementById("mesSelecao").value });
+            salvar();
+        }
+    }
     function editarSaldoConta(id) { const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); const i = listContas.find(x => x && x.id == id); if(!i) return; const novoValorStr = prompt(`Editar saldo atual da conta "${i.b}":`, i.s); if(novoValorStr !== null) { const novoValor = parseFloat(novoValorStr.replace(',','.')); if(!isNaN(novoValor)) { const diferenca = novoValor - i.s; i.s = novoValor; if(diferenca !== 0) { if(!i.history) i.history = []; i.history.unshift({ v: diferenca, d: new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}) + " (Edição)", mes: document.getElementById("mesSelecao").value }); } salvar(); } } }
     function delConta(id) { if(confirm("Excluir conta corrente?")) { let listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); db.contas = listContas.filter(x => x && x.id != id); salvar(); } }
     function limparHistoricoConta(id) { if(confirm("Limpar histórico da conta?")) { const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); const i = listContas.find(x => x && x.id == id); if(i) { i.history = []; salvar(); } } }
@@ -1190,19 +1229,29 @@
     }
     function prepararLancamentoCartao(idCartao) { const select = document.getElementById('metodoPag'); select.value = 'card_' + idCartao; const areaLancamento = document.getElementById('areaNovoLancamento'); areaLancamento.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => document.getElementById('desc').focus(), 300); atualizarPreviaImpacto(); }
     function addGasto() {
-        const d = document.getElementById("desc").value; const v = parseFloat(document.getElementById("val").value); const p = parseInt(document.getElementById("parcelas").value); const metodo = document.getElementById("metodoPag").value; const fixo = document.getElementById("isFixo").checked; const essencial = document.getElementById("isEssencial").checked; const inputMes = document.getElementById("mesSelecao").value; const dateIn = document.getElementById("dataGasto").value;
-        if(!metodo) return showToast("Selecione de onde vai sair ou marque Avulso.", "error"); if(!d || isNaN(v)) return showToast("Preencha descrição e valor.", "error");
+        const d = document.getElementById("desc").value;
+        const rawVal = parseFloat(document.getElementById("val").value);
+        const isEstorno = document.getElementById("isEstorno") && document.getElementById("isEstorno").checked;
+        const p = parseInt(document.getElementById("parcelas").value);
+        const metodo = document.getElementById("metodoPag").value;
+        const fixo = document.getElementById("isFixo").checked;
+        const essencial = document.getElementById("isEssencial").checked;
+        const inputMes = document.getElementById("mesSelecao").value;
+        const dateIn = document.getElementById("dataGasto").value;
+        if(!metodo) return showToast("Selecione de onde vai sair ou marque Avulso.", "error");
+        if(!d || isNaN(rawVal) || rawVal === 0) return showToast("Preencha descrição e valor.", "error");
+        const v = isEstorno ? -Math.abs(rawVal) : rawVal;
         let dt = new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit'}); if(dateIn) { const [ano, mes, dia] = dateIn.split('-'); dt = `${dia}/${mes}`; }
         let dF = fixo ? d : `${d} (${dt})`; let [anoStr, mesStr] = inputMes.split("-"); let anoNum = parseInt(anoStr), mesNum = parseInt(mesStr); const valorParcela = v/p; 
         if(metodo.startsWith('card_')) {
             const cardId = metodo.split('_')[1]; const listCartoes = Array.isArray(db.cartoes) ? db.cartoes : Object.values(db.cartoes || {}); const cartao = listCartoes.find(c => c && c.id == cardId);
-            if(cartao && cartao.prepago) { cartao.limite -= v; if(!db.meses[inputMes]) db.meses[inputMes] = { limite: 0, itens: [] }; db.meses[inputMes].itens.push({ d: dF, v: v, metodo, cat: 'unico', essencial, p: true, isPrepago: true, id: Date.now() + Math.random() }); document.getElementById("desc").value = ""; document.getElementById("val").value = ""; atualizarPreviaImpacto(); salvar(); return; }
+            if(cartao && cartao.prepago) { cartao.limite -= v; if(!db.meses[inputMes]) db.meses[inputMes] = { limite: 0, itens: [] }; db.meses[inputMes].itens.push({ d: dF, v: v, metodo, cat: 'unico', essencial, p: true, isPrepago: true, id: Date.now() + Math.random() }); document.getElementById("desc").value = ""; document.getElementById("val").value = ""; if (document.getElementById("isEstorno")) document.getElementById("isEstorno").checked = false; atualizarPreviaImpacto(); salvar(); return; }
         }
         const novoGasto = { d: dF, v: valorParcela, metodo, cat: fixo ? 'fixo' : (p >= 2 ? 'parc' : 'unico'), essencial, p: false };
         if(fixo && !db.fixosMestre.some(x => x.d === d)) db.fixosMestre.push({ ...novoGasto, d: d, startMes: inputMes });
-        if(metodo.startsWith('cc_')) { const ccId = metodo.split('_')[1]; const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); const cc = listContas.find(c => c && c.id == ccId); if(cc) { cc.s -= valorParcela; if(!cc.history) cc.history = []; cc.history.unshift({ v: -valorParcela, d: `${dt} (Gasto)`, mes: inputMes }); } }
+        if(metodo.startsWith('cc_')) { const ccId = metodo.split('_')[1]; const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); const cc = listContas.find(c => c && c.id == ccId); if(cc) { cc.s -= valorParcela; if(!cc.history) cc.history = []; cc.history.unshift({ v: -valorParcela, d: `${dt} (${v < 0 ? 'Estorno' : 'Gasto'})`, mes: inputMes }); } }
         for(let i=0; i<p; i++) { let cM = mesNum + i, cA = anoNum; while(cM > 12) { cM -= 12; cA++; } let mF = `${cA}-${String(cM).padStart(2, '0')}`; if(!db.meses[mF]) db.meses[mF] = { limite: 0, itens: [] }; db.meses[mF].itens.push({ ...novoGasto, id: Date.now() + Math.random(), d: p > 1 ? `${dF} (${i+1}/${p})` : dF }); }
-        document.getElementById("desc").value = ""; document.getElementById("val").value = ""; atualizarPreviaImpacto(); salvar();
+        document.getElementById("desc").value = ""; document.getElementById("val").value = ""; if (document.getElementById("isEstorno")) document.getElementById("isEstorno").checked = false; atualizarPreviaImpacto(); salvar();
     }
     function delGasto(id) {
         const mesAtual = document.getElementById("mesSelecao").value; const item = db.meses[mesAtual].itens.find(i => i.id === id); if(!item) return;
@@ -1229,7 +1278,7 @@
         setTimeout(() => { acaoEmAndamento = false; if (btn) btn.disabled = false; }, 300);
     }
     function fecharModalPagarFatura() { document.getElementById('modalPagarFatura').style.display = 'none'; }
-    function pagarFaturaInteira(cartaoId) { const mesAtual = document.getElementById("mesSelecao").value; const itens = db.meses[mesAtual].itens.filter(i => i.metodo === `card_${cartaoId}` && !i.p); valorFaturaSelecionada = itens.reduce((a, b) => a + b.v, 0); cartaoFaturaSelecionado = cartaoId; document.getElementById('textoPagamentoFatura').innerHTML = `Valor total em aberto: <b style="color:white; font-size:18px;">${fM(valorFaturaSelecionada)}</b>`; const select = document.getElementById('selectContaPagamentoFatura'); let opts = `<option value="">Apenas marcar como paga (sem debitar)</option>`; const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); if(listContas.length > 0) listContas.forEach(c => { if(c) opts += `<option value="${c.id}">${escapeHtml(c.b)} (Saldo: ${fM(c.s)})</option>`; }); select.innerHTML = opts; document.getElementById('modalPagarFatura').style.display = 'flex'; }
+    function pagarFaturaInteira(cartaoId) { const mesAtual = document.getElementById("mesSelecao").value; const itens = db.meses[mesAtual].itens.filter(i => i.metodo === `card_${cartaoId}` && !i.p); valorFaturaSelecionada = itens.reduce((a, b) => a + b.v, 0); cartaoFaturaSelecionado = cartaoId; document.getElementById('textoPagamentoFatura').innerHTML = `Valor total em aberto: <b style="color:white; font-size:18px;">${fM(valorFaturaSelecionada)}</b>`; const select = document.getElementById('selectContaPagamentoFatura'); let opts = `<option value="">Apenas marcar como paga (sem debitar)</option>`; const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); if(listContas.length > 0) listContas.forEach(c => { if(c) opts += `<option value="${c.id}">🏦 ${escapeHtml(c.b)} (Saldo: ${fM(c.s)})</option>`; }); select.innerHTML = opts; document.getElementById('modalPagarFatura').style.display = 'flex'; }
     function confirmarPagamentoFatura() {
         if (acaoEmAndamento) return;
         const btn = document.getElementById('btnConfirmarPagFatura');
@@ -1273,7 +1322,7 @@
             if (filtroMoedaInv !== 'ALL' && i.m !== filtroMoedaInv) return;
             let hH = '<div class="history-line">'; const hF = (i.history || []).filter(h => h.mes === mesAtual); if(hF.length > 0) hF.forEach(h => { hH += `<span class="history-tag">${h.v >= 0 ? '+' : ''}${fM(h.v, i.m)} (${escapeHtml(h.d)})</span>`; }); else hH += '<span>Sem lançamentos</span>'; hH += '</div>';
             let cC = i.m === 'EUR' ? 'bank-eur' : (i.m === 'USD' ? 'bank-usd' : 'bank-brl');
-            if(invL) invL.innerHTML += `<div class="bank-item ${cC}"><div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span style="font-weight:700;">${escapeHtml(i.b)} <small style="color:var(--sub);">(${i.m})</small></span> <b style="font-size:16px;">${fM(i.s, i.m)}</b></div>${hH}<div style="display:flex; gap:5px;"><button class="btn-small" style="background:var(--accent); color:#000;" onclick="addSaldoInv(${i.id})">+ Aporte</button><button class="btn-small" style="color:var(--euro);" onclick="editarSaldoInv(${i.id})">✏️</button><button class="btn-small" style="color:var(--sub);" onclick="limparHistoricoInv(${i.id})">🧹</button><button class="btn-small" style="color:var(--danger);" onclick="delInv(${i.id})">🗑️</button></div></div>`;
+            if(invL) invL.innerHTML += `<div class="bank-item ${cC}"><div style="display:flex; justify-content:space-between; margin-bottom:5px;"><span style="font-weight:700;">${escapeHtml(i.b)} <small style="color:var(--sub);">(${i.m})</small></span> <b style="font-size:16px;">${fM(i.s, i.m)}</b></div>${hH}<div style="display:flex; gap:5px; flex-wrap:wrap;"><button class="btn-small" style="background:var(--accent); color:#000;" onclick="addSaldoInv(${i.id})">+ Aporte</button><button class="btn-small" style="background:rgba(255,82,82,0.18); color:var(--danger);" onclick="retirarSaldoInv(${i.id})">- Retirar</button><button class="btn-small" style="color:var(--euro);" onclick="editarSaldoInv(${i.id})">✏️</button><button class="btn-small" style="color:var(--sub);" onclick="limparHistoricoInv(${i.id})">🧹</button><button class="btn-small" style="color:var(--danger);" onclick="delInv(${i.id})">🗑️</button></div></div>`;
         });
         const pb = document.getElementById("patBRL"); if(pb) pb.innerText = fM(tBRL); const pe = document.getElementById("patEUR"); if(pe) pe.innerText = fM(tEUR, 'EUR'); const pec = document.getElementById("patEUR_Convertido"); if(pec) pec.innerText = `≈ ${fM(tEUR * cotaEuro)}`; const pu = document.getElementById("patUSD"); if(pu) pu.innerText = fM(tUSD, 'USD'); const puc = document.getElementById("patUSD_Convertido"); if(puc) puc.innerText = `≈ ${fM(tUSD * cotaUsd)}`;
         const pCons = document.getElementById("patConsolidadoBRL");
@@ -1287,7 +1336,7 @@
             if(!c) return;
             let hH = '<div class="history-line">'; const hF = (c.history || []).filter(h => h.mes === mesAtual); if(hF.length > 0) hF.forEach(h => { hH += `<span class="history-tag">${h.v >= 0 ? '+' : ''}${fM(h.v)} (${escapeHtml(h.d)})</span>`; }); else hH += '<span>Sem lançamentos</span>'; hH += '</div>';
             const bStyle = bankStyles[c.icon || 'outro'];
-            if(contasList) contasList.innerHTML += `<div class="bank-item bank-brl" style="border-left-color: ${bStyle.c} !important;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><div style="display:flex; align-items:center;"><div class="bank-icon-box" style="background: ${bStyle.c}; color: ${bStyle.t};">${bStyle.svg}</div><span style="font-weight:700;">${escapeHtml(c.b)}</span></div><b style="font-size:16px;">${fM(c.s)}</b></div>${hH}<div style="display:flex; gap:5px;"><button class="btn-small" style="background:var(--accent); color:#000;" onclick="addSaldoConta(${c.id})">+ Receita</button><button class="btn-small" style="color:var(--euro);" onclick="editarSaldoConta(${c.id})">✏️</button><button class="btn-small" style="color:var(--sub);" onclick="limparHistoricoConta(${c.id})">🧹</button><button class="btn-small" style="color:var(--danger);" onclick="delConta(${c.id})">🗑️</button></div></div>`;
+            if(contasList) contasList.innerHTML += `<div class="bank-item bank-brl" style="border-left-color: ${bStyle.c} !important;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><div style="display:flex; align-items:center;"><div class="bank-icon-box" style="background: ${bStyle.c}; color: ${bStyle.t};">${bStyle.svg}</div><span style="font-weight:700;">${escapeHtml(c.b)}</span></div><b style="font-size:16px;">${fM(c.s)}</b></div>${hH}<div style="display:flex; gap:5px; flex-wrap:wrap;"><button class="btn-small" style="background:var(--accent); color:#000;" onclick="addSaldoConta(${c.id})">+ Receita</button><button class="btn-small" style="background:rgba(255,82,82,0.18); color:var(--danger);" onclick="retirarSaldoConta(${c.id})">- Saída</button><button class="btn-small" style="color:var(--euro);" onclick="editarSaldoConta(${c.id})">✏️</button><button class="btn-small" style="color:var(--sub);" onclick="limparHistoricoConta(${c.id})">🧹</button><button class="btn-small" style="color:var(--danger);" onclick="delConta(${c.id})">🗑️</button></div></div>`;
         });
 
         let selH = `<option value="" disabled selected>🏦 Selecione de onde vai sair...</option><option value="avulso">⏳ Avulso (Sem debitar conta)</option>`;
@@ -1303,18 +1352,18 @@
             const isPrepago = c.prepago || false; const itensAtual = (mesAtivo.itens || []).filter(i => i.metodo === `card_${c.id}`); const itensFiltrados = itensAtual.filter(passaFiltro);
             if (isPrepago) {
                 const totalGastoMes = itensAtual.reduce((a, b) => a + b.v, 0); 
-                const extratoHtml = itensFiltrados.map(i => `<div class="item"><div style="display:flex; align-items:center;"><button class="btn-check" style="cursor:default;"><span class="badge-pago">✅ PAGO</span></button><div class="item-info"><span>${escapeHtml(i.d)}</span><div><span class="tag tag-unico">DÉBITO</span>${i.essencial !== false ? '<span class="tag tag-ess">ESSENCIAL</span>' : ''}</div></div></div><div class="item-value-box"><b style="color:white;">-${fM(i.v)}</b><div style="display:flex; gap:2px;"><button onclick="editarGasto(${i.id})" style="background:none; color:var(--euro); font-size:14px; padding:0 4px;">✏️</button><button onclick="delGasto(${i.id})" style="background:none; color:white; font-size:16px; padding:0 4px;">🗑️</button></div></div></div>`).join('');
+                const extratoHtml = itensFiltrados.map(i => `<div class="item"><div style="display:flex; align-items:center;"><button class="btn-check" style="cursor:default;"><span class="badge-pago">✅ PAGO</span></button><div class="item-info"><span>${escapeHtml(i.d)}</span><div><span class="tag tag-unico">${i.v < 0 ? 'ESTORNO' : 'DÉBITO'}</span>${i.essencial !== false ? '<span class="tag tag-ess">ESSENCIAL</span>' : ''}</div></div></div><div class="item-value-box"><b style="color:${i.v < 0 ? 'var(--accent)' : 'white'};">${i.v < 0 ? '+' + fM(Math.abs(i.v)) : '-' + fM(i.v)}</b><div style="display:flex; gap:2px;"><button onclick="editarGasto(${i.id})" style="background:none; color:var(--euro); font-size:14px; padding:0 4px;">✏️</button><button onclick="delGasto(${i.id})" style="background:none; color:white; font-size:16px; padding:0 4px;">🗑️</button></div></div></div>`).join('');
                 if(containerCartoes) containerCartoes.innerHTML += `<div class="cartao-fisico" style="background:${c.cor}"><span class="config-btn" onclick="abrirModalCartao(${idx})">⚙️</span><div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top: 15px;"><div><div style="background:rgba(255,204,0,0.2); color:var(--euro); padding:4px 8px; border-radius:6px; font-size:9px; font-weight:800; width:fit-content; margin-bottom:8px; border: 1px dashed var(--euro);">💳 CONTA DÉBITO EMPRESA</div><div style="margin-bottom: 6px;">${getBandeiraLogo(c.bandeira)}</div><div style="font-size:12px; font-weight:700;">${escapeHtml(c.nome.toUpperCase())}</div><div style="font-size:24px; font-weight:800; margin:4px 0 0 0; color: white;">${fM(c.limite)} <small style="font-size:10px; font-weight:400; color:var(--sub);">SALDO</small></div></div></div><div style="display:flex; justify-content:space-between; font-size:10px; align-items:center; margin-top: 15px;"><span>GASTO NO MÊS: ${fM(totalGastoMes)}</span><span onclick="toggleFatura(${c.id})" style="text-decoration:underline; cursor:pointer; margin-right: 40px;">${faturasVisiveis[c.id] ? 'FECHAR EXTRATO' : 'VER EXTRATO'}</span></div><button class="btn-quick-add" onclick="prepararLancamentoCartao(${c.id})">+</button><button class="btn-add-saldo-inline" onclick="addSaldoCartaoPrepago(${c.id})">+ ADICIONAR SALDO</button><div id="fat_${c.id}" style="display:${faturasVisiveis[c.id]?'block':'none'}; margin-top:15px; border-top:1px solid rgba(255,255,255,0.15); padding-top:12px;">${extratoHtml}</div></div>`;
             } else {
                 const somaMesAtual = itensAtual.reduce((a, b) => a + b.v, 0); totFat += somaMesAtual; const faturaPaga = itensAtual.length > 0 && itensAtual.every(i => i.p);
                 let limiteBloqueado = 0; Object.keys(db.meses).forEach(mKey => { (db.meses[mKey].itens || []).forEach(i => { if (i.metodo === `card_${c.id}` && !i.p) { if (i.cat === 'parc' || i.cat === 'unico') limiteBloqueado += i.v; else if (i.cat === 'fixo' && mKey === mesAtual) limiteBloqueado += i.v; } }); });
                 let proxFatura = 0; if (db.meses[mesFuturo] && db.meses[mesFuturo].itens) proxFatura += db.meses[mesFuturo].itens.filter(i => i.metodo === `card_${c.id}`).reduce((a,b) => a + b.v, 0);
                 (db.fixosMestre || []).forEach(f => { if (f.metodo === `card_${c.id}` && (!f.startMes || mesFuturo >= f.startMes)) { let jaExiste = db.meses[mesFuturo] && db.meses[mesFuturo].itens && db.meses[mesFuturo].itens.some(i => i.d === f.d); if (!jaExiste) proxFatura += f.v; } });
-                const limiteTotal = parseFloat(c.limite) || 1; let pctUso = Math.min(100, (limiteBloqueado / limiteTotal) * 100); const barClass = pctUso >= 80 ? 'danger' : '';
+                const limiteTotal = parseFloat(c.limite) || 1; let pctUso = Math.min(100, Math.max(0, (limiteBloqueado / limiteTotal) * 100)); const barClass = pctUso >= 80 ? 'danger' : '';
                 let isFechada = db.meses[mesAtual].fechamentos && db.meses[mesAtual].fechamentos[c.id];
                 let statusHtml = (faturaPaga && itensAtual.length > 0) ? `<span class="status-fatura status-melhor-dia" style="border:none; background:transparent; cursor:default;">✅ LANÇAMENTOS PAGOS</span>` : (isFechada ? `<span class="status-fatura status-fechada" onclick="toggleStatusFatura(${c.id})">🔒 FECHADA</span>` : `<span class="status-fatura status-aberta" onclick="toggleStatusFatura(${c.id})">🟢 ABERTA</span>`);
                 let debitoAutoBadge = c.debitoAuto ? `<span class="tag tag-ess" style="margin-left:6px;">⏳ DÉBITO AUTO</span>` : '';
-                const faturaHtml = itensFiltrados.map(i => `<div class="item"><div style="display:flex; align-items:center;"><button class="btn-check" onclick="togglePago(${i.id})">${i.p ? '<span class="badge-pago">✅ PAGO</span>' : '🔲'}</button><div class="item-info"><span>${escapeHtml(i.d)}</span><div><span class="tag ${i.cat==='fixo'?'tag-fixo':(i.cat==='parc'?'tag-parc':'tag-unico')}">${i.cat==='fixo'?'FIXO':(i.cat==='parc'?'PARCELADO':'ÚNICO')}</span>${i.essencial !== false ? '<span class="tag tag-ess">ESSENCIAL</span>' : ''}</div></div></div><div class="item-value-box"><b>${fM(i.v)}</b><div style="display:flex; gap:2px;"><button onclick="editarGasto(${i.id})" style="background:none; color:var(--euro); font-size:14px; padding:0 4px;">✏️</button><button onclick="delGasto(${i.id})" style="background:none; color:white; font-size:16px; padding:0 4px;">🗑️</button></div></div></div>`).join('');
+                const faturaHtml = itensFiltrados.map(i => `<div class="item"><div style="display:flex; align-items:center;"><button class="btn-check" onclick="togglePago(${i.id})">${i.p ? '<span class="badge-pago">✅ PAGO</span>' : '🔲'}</button><div class="item-info"><span>${escapeHtml(i.d)}</span><div><span class="tag ${i.v < 0 ? 'tag-fixo' : (i.cat==='fixo'?'tag-fixo':(i.cat==='parc'?'tag-parc':'tag-unico'))}">${i.v < 0 ? 'ESTORNO' : (i.cat==='fixo'?'FIXO':(i.cat==='parc'?'PARCELADO':'ÚNICO'))}</span>${i.essencial !== false ? '<span class="tag tag-ess">ESSENCIAL</span>' : ''}</div></div></div><div class="item-value-box"><b style="color:${i.v < 0 ? 'var(--accent)' : 'white'};">${i.v < 0 ? '+' + fM(Math.abs(i.v)) : fM(i.v)}</b><div style="display:flex; gap:2px;"><button onclick="editarGasto(${i.id})" style="background:none; color:var(--euro); font-size:14px; padding:0 4px;">✏️</button><button onclick="delGasto(${i.id})" style="background:none; color:white; font-size:16px; padding:0 4px;">🗑️</button></div></div></div>`).join('');
                 if(containerCartoes) containerCartoes.innerHTML += `<div class="cartao-fisico" style="background:${c.cor}"><span class="config-btn" onclick="abrirModalCartao(${idx})">⚙️</span>${statusHtml}<div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top: 25px;"><div><div style="margin-bottom: 6px;">${getBandeiraLogo(c.bandeira)}</div><div style="font-size:12px; font-weight:700;">${escapeHtml(c.nome.toUpperCase())}${debitoAutoBadge}</div><div style="font-size:24px; font-weight:800; margin:4px 0 0 0; color: ${faturaPaga && itensAtual.length > 0 ? 'var(--accent)' : 'white'};">${fM(somaMesAtual)}</div></div><div style="font-size: 10px; color: rgba(255,255,255,0.6); padding-bottom: 4px; text-align:right;">🔭 Próx. Mês: <b style="color: white;">${fM(proxFatura)}</b></div></div><div class="limit-bar-bg"><div class="limit-bar-fill ${barClass}" style="width: ${pctUso}%"></div></div><div style="display:flex; justify-content:space-between; font-size:10px; align-items:center;"><span>LIMITE USADO: ${pctUso.toFixed(1)}% | DISP: ${fM(c.limite - limiteBloqueado)}</span><span onclick="toggleFatura(${c.id})" style="text-decoration:underline; cursor:pointer; margin-right: 40px;">${faturasVisiveis[c.id] ? 'FECHAR' : 'VER LANÇAMENTOS'}</span></div><button class="btn-quick-add" onclick="prepararLancamentoCartao(${c.id})">+</button>${itensAtual.length > 0 && !faturaPaga ? `<button class="btn-pagar-card-inline" onclick="pagarFaturaInteira(${c.id})">✅ PAGAR FATURA</button>` : ''}<div id="fat_${c.id}" style="display:${faturasVisiveis[c.id]?'block':'none'}; margin-top:15px; border-top:1px solid rgba(255,255,255,0.15); padding-top:12px;">${faturaHtml}</div></div>`;
             }
         });
@@ -1327,10 +1376,10 @@
         if(outrosFiltrados.length > 0 && containerGastos) {
             containerGastos.innerHTML = `<div class="section-title">Lançamentos Avulsos / Contas Correntes</div>`;
             outrosFiltrados.forEach(i => { 
-                let nomeTag = i.cat==='fixo'?'FIXO':(i.cat==='parc'?'PARCELADO':'ÚNICO');
+                let nomeTag = i.v < 0 ? 'ESTORNO' : (i.cat==='fixo'?'FIXO':(i.cat==='parc'?'PARCELADO':'ÚNICO'));
                 if (i.metodo.startsWith('cc_')) { const b = listContas.find(x => x && x.id == i.metodo.split('_')[1]); if (b) { const bS = bankStyles[b.icon || 'outro']; nomeTag = `<span class="tag-icon" style="background:${bS.c}; color: ${bS.t};">${bS.svg}</span>` + nomeTag + ` • ${escapeHtml(b.b.toUpperCase())}`; } } else nomeTag = `⏳ ` + nomeTag + ` • AVULSO`;
                 const essTag = i.essencial !== false ? '<span class="tag tag-ess">ESSENCIAL</span>' : '';
-                containerGastos.innerHTML += `<div class="item"><div style="display:flex; align-items:center;"><button class="btn-check" onclick="togglePago(${i.id})">${i.p ? '<span class="badge-pago">✅ PAGO</span>' : '🔲'}</button><div class="item-info"><span>${escapeHtml(i.d)}</span><div><span class="tag ${i.cat==='fixo'?'tag-fixo':(i.cat==='parc'?'tag-parc':'tag-unico')}">${nomeTag}</span>${essTag}</div></div></div><div class="item-value-box"><b>${fM(i.v)}</b><div style="display:flex; gap:2px;"><button onclick="editarGasto(${i.id})" style="background:none; color:var(--euro); font-size:14px; padding:0 4px;">✏️</button><button onclick="delGasto(${i.id})" style="background:none; color:var(--danger); font-size:16px; padding:0 4px;">🗑️</button></div></div></div>`; 
+                containerGastos.innerHTML += `<div class="item"><div style="display:flex; align-items:center;"><button class="btn-check" onclick="togglePago(${i.id})">${i.p ? '<span class="badge-pago">✅ PAGO</span>' : '🔲'}</button><div class="item-info"><span>${escapeHtml(i.d)}</span><div><span class="tag ${i.v < 0 ? 'tag-fixo' : (i.cat==='fixo'?'tag-fixo':(i.cat==='parc'?'tag-parc':'tag-unico'))}">${nomeTag}</span>${essTag}</div></div></div><div class="item-value-box"><b style="color:${i.v < 0 ? 'var(--accent)' : 'white'};">${i.v < 0 ? '+' + fM(Math.abs(i.v)) : fM(i.v)}</b><div style="display:flex; gap:2px;"><button onclick="editarGasto(${i.id})" style="background:none; color:var(--euro); font-size:14px; padding:0 4px;">✏️</button><button onclick="delGasto(${i.id})" style="background:none; color:var(--danger); font-size:16px; padding:0 4px;">🗑️</button></div></div></div>`; 
             });
         }
 
