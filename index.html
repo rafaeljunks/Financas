@@ -1305,7 +1305,12 @@
         const mes = document.getElementById("mesSelecao").value; if (!db.meses[mes]) db.meses[mes] = { limite: 0, itens: [] }; if (!db.meses[mes].itens) db.meses[mes].itens = [];
         let alterouFixos = false;
         if(db.fixosMestre && db.fixosMestre.length > 0) {
-            db.fixosMestre.forEach(f => { if((!f.startMes || mes >= f.startMes) && !db.meses[mes].itens.some(item => item.d === f.d)) { db.meses[mes].itens.push({ d: f.d, v: f.v, metodo: f.metodo, cat: f.cat, essencial: f.essencial !== false, startMes: f.startMes, id: Date.now() + Math.random(), p: false }); alterouFixos = true; } });
+            db.fixosMestre.forEach(f => {
+                if((!f.startMes || mes >= f.startMes) && !db.meses[mes].itens.some(item => (f.serieId && item.serieId === f.serieId) || item.d === f.d)) {
+                    db.meses[mes].itens.push({ d: f.d, v: f.v, metodo: f.metodo, cat: f.cat, serieId: f.serieId || null, essencial: f.essencial !== false, startMes: f.startMes, id: Date.now() + Math.random(), p: false });
+                    alterouFixos = true;
+                }
+            });
         }
         if(alterouFixos) salvar(true); else render();
     }
@@ -1329,7 +1334,8 @@
             const cardId = metodo.split('_')[1]; const listCartoes = Array.isArray(db.cartoes) ? db.cartoes : Object.values(db.cartoes || {}); const cartao = listCartoes.find(c => c && c.id == cardId);
             if(cartao && cartao.prepago) { cartao.limite -= v; if(!db.meses[inputMes]) db.meses[inputMes] = { limite: 0, itens: [] }; db.meses[inputMes].itens.push({ d: dF, v: v, metodo, cat: 'unico', essencial, p: true, isPrepago: true, id: Date.now() + Math.random() }); document.getElementById("desc").value = ""; document.getElementById("val").value = ""; if (document.getElementById("isEstorno")) document.getElementById("isEstorno").checked = false; atualizarPreviaImpacto(); salvar(); return; }
         }
-        const novoGasto = { d: dF, v: valorParcela, metodo, cat: fixo ? 'fixo' : (p >= 2 ? 'parc' : 'unico'), essencial, p: false };
+        const serieId = fixo ? `fixo_${Date.now()}_${Math.random().toString(36).slice(2, 7)}` : null;
+        const novoGasto = { d: dF, v: valorParcela, metodo, cat: fixo ? 'fixo' : (p >= 2 ? 'parc' : 'unico'), serieId, essencial, p: false };
         if(fixo && !db.fixosMestre.some(x => x.d === d)) db.fixosMestre.push({ ...novoGasto, d: d, startMes: inputMes });
         if(metodo.startsWith('cc_')) { const ccId = metodo.split('_')[1]; const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {}); const cc = listContas.find(c => c && c.id == ccId); if(cc) { cc.s -= valorParcela; if(!cc.history) cc.history = []; cc.history.unshift({ v: -valorParcela, d: `${dt} (${v < 0 ? 'Estorno' : 'Gasto'})`, mes: inputMes }); } }
         for(let i=0; i<p; i++) { let cM = mesNum + i, cA = anoNum; while(cM > 12) { cM -= 12; cA++; } let mF = `${cA}-${String(cM).padStart(2, '0')}`; if(!db.meses[mF]) db.meses[mF] = { limite: 0, itens: [] }; db.meses[mF].itens.push({ ...novoGasto, id: Date.now() + Math.random(), d: p > 1 ? `${dF} (${i+1}/${p})` : dF }); }
@@ -1338,13 +1344,74 @@
     function delGasto(id) {
         const mesAtual = document.getElementById("mesSelecao").value; const item = db.meses[mesAtual].itens.find(i => i.id === id); if(!item) return;
         if(item.isPrepago && item.metodo.startsWith('card_')) { const cardId = item.metodo.split('_')[1]; const listCartoes = Array.isArray(db.cartoes) ? db.cartoes : Object.values(db.cartoes || {}); const cartao = listCartoes.find(c => c && c.id == cardId); if (cartao && cartao.prepago) cartao.limite += item.v; }
-        if(item.cat === 'fixo') { if(confirm("Interromper esta conta fixa dos próximos meses?")) { db.fixosMestre = db.fixosMestre.filter(f => f.d !== item.d); Object.keys(db.meses).forEach(m => { if(m >= mesAtual && db.meses[m].itens) db.meses[m].itens = db.meses[m].itens.filter(i => i.d !== item.d); }); } else return; } 
+        if(item.cat === 'fixo') { if(confirm("Interromper esta conta fixa dos próximos meses?")) { db.fixosMestre = db.fixosMestre.filter(f => (item.serieId && f.serieId === item.serieId) || f.d !== item.d); Object.keys(db.meses).forEach(m => { if(m >= mesAtual && db.meses[m].itens) db.meses[m].itens = db.meses[m].itens.filter(i => (item.serieId && i.serieId === item.serieId) || i.d !== item.d); }); } else return; } 
         else db.meses[mesAtual].itens = db.meses[mesAtual].itens.filter(i => i.id !== id);
         salvar();
     }
     function editarGasto(id) {
         const mesAtual = document.getElementById("mesSelecao").value; const item = db.meses[mesAtual].itens.find(i => i.id === id);
-        if(item) { const novoValorStr = prompt(`Editar valor de "${item.d}":`, item.v); if(novoValorStr !== null) { const nV = parseFloat(novoValorStr.replace(',','.')); if(!isNaN(nV)) { if(item.isPrepago && item.metodo.startsWith('card_')) { const cardId = item.metodo.split('_')[1]; const listCartoes = Array.isArray(db.cartoes) ? db.cartoes : Object.values(db.cartoes || {}); const cartao = listCartoes.find(c => c && c.id == cardId); if (cartao && cartao.prepago) cartao.limite -= (nV - item.v); } item.v = nV; if(item.cat === 'fixo') { const mestre = db.fixosMestre.find(f => f.d === item.d); if(mestre && confirm("Atualizar valor base para o futuro?")) mestre.v = nV; } salvar(); } } }
+        if(item) {
+            const novoValorStr = prompt(`Editar valor de "${item.d}":`, item.v);
+            if(novoValorStr !== null) {
+                const nV = parseFloat(novoValorStr.replace(',','.'));
+                if(!isNaN(nV)) {
+                    if(item.isPrepago && item.metodo.startsWith('card_')) {
+                        const cardId = item.metodo.split('_')[1]; const listCartoes = Array.isArray(db.cartoes) ? db.cartoes : Object.values(db.cartoes || {}); const cartao = listCartoes.find(c => c && c.id == cardId); if (cartao && cartao.prepago) cartao.limite -= (nV - item.v);
+                    }
+                    const valorAntigo = item.v;
+                    item.v = nV;
+                    if(item.cat === 'fixo') {
+                        const mestre = db.fixosMestre.find(f => (item.serieId && f.serieId === item.serieId) || f.d === item.d);
+                        if(mestre && confirm("Atualizar valor base para o futuro?")) mestre.v = nV;
+                        Object.keys(db.meses).forEach(m => {
+                            if (m > mesAtual && db.meses[m] && Array.isArray(db.meses[m].itens)) {
+                                db.meses[m].itens.forEach(i => {
+                                    if ((item.serieId && i.serieId === item.serieId) || (!item.serieId && i.cat === 'fixo' && i.d === item.d)) {
+                                        i.v = nV;
+                                    }
+                                });
+                            }
+                        });
+                    } else if (item.metodo === 'avulso' || item.metodo === 'pendente' || item.metodo === 'conta') {
+                        const aplicarFuturos = confirm("Alterar este lançamento avulso também para os meses seguintes?");
+                        if (aplicarFuturos) {
+                            const [anoStr, mesStr] = mesAtual.split("-");
+                            let anoNum = parseInt(anoStr), mesNum = parseInt(mesStr);
+                            const serieId = item.serieId || `avulso_fixo_${item.id}`;
+                            item.serieId = serieId;
+                            const mesesExistentes = Object.keys(db.meses).filter(m => m > mesAtual);
+                            mesesExistentes.forEach(m => {
+                                if (db.meses[m] && Array.isArray(db.meses[m].itens)) {
+                                    db.meses[m].itens.forEach(i => {
+                                        if (i.serieId === serieId || (i.d === item.d && i.metodo === item.metodo && i.v === valorAntigo)) {
+                                            i.serieId = serieId;
+                                            i.v = nV;
+                                        }
+                                    });
+                                }
+                            });
+                            const maxMes = mesesExistentes.sort().pop();
+                            let limiteAno = anoNum + 1, limiteMes = mesNum;
+                            if (maxMes) {
+                                const [mA, mM] = maxMes.split("-").map(Number);
+                                if (mA > limiteAno || (mA === limiteAno && mM > limiteMes)) { limiteAno = mA; limiteMes = mM; }
+                            }
+                            let cA = anoNum, cM = mesNum + 1;
+                            while (cA < limiteAno || (cA === limiteAno && cM <= limiteMes)) {
+                                if (cM > 12) { cM = 1; cA++; }
+                                const mF = `${cA}-${String(cM).padStart(2, '0')}`;
+                                if (!db.meses[mF]) db.meses[mF] = { limite: 0, itens: [] };
+                                if (!db.meses[mF].itens.some(i => i.serieId === serieId)) {
+                                    db.meses[mF].itens.push({ d: item.d, v: nV, metodo: item.metodo, cat: item.cat, serieId, essencial: item.essencial, p: false, id: Date.now() + Math.random() });
+                                }
+                                cM++;
+                            }
+                        }
+                    }
+                    salvar();
+                }
+            }
+        }
     }
     function fecharModalPagarAvulso() { document.getElementById('modalPagarAvulso').style.display = 'none'; }
     function togglePago(id) { 
