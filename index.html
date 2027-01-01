@@ -198,43 +198,13 @@
         .pulse-dot { width: 6px; height: 6px; background-color: var(--accent); border-radius: 50%; box-shadow: 0 0 0 0 rgba(0, 242, 152, 0.7); animation: pulse-green 1.5s infinite; }
         @keyframes pulse-green { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 242, 152, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(0, 242, 152, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 242, 152, 0); } }
 
-        /* Polimento visual, tabular-nums e empty state (sem topo fixo) */
-        .top-bar {
-            margin-bottom: 16px;
-        }
-        .main-balance h1, .kpi-box b, .dash-val, .dash-val-big, .item-value-box b, .bank-item b, .resumo-line b {
-            font-variant-numeric: tabular-nums;
-        }
-        .card, .asset-card-item, .bank-item {
-            transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .card:hover {
-            border-color: rgba(59, 130, 246, 0.28);
-        }
-        input:focus, select:focus, textarea:focus {
-            border-color: var(--blue);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
-        }
-        .empty-state {
-            text-align: center;
-            padding: 22px 16px;
-            border-radius: 18px;
-            border: 1px dashed var(--border);
-            color: var(--sub);
-            font-size: 12px;
-            background: rgba(255, 255, 255, 0.015);
-            margin-top: 12px;
-        }
-        .empty-state button {
-            width: auto;
-            margin-top: 10px;
-            padding: 8px 14px;
-            font-size: 11px;
-            border-radius: 10px;
-            background: rgba(59, 130, 246, 0.18);
-            color: var(--blue);
-            border: 1px solid rgba(59, 130, 246, 0.35);
-        }
+        .top-bar { margin-bottom: 16px; }
+        .main-balance h1, .kpi-box b, .dash-val, .dash-val-big, .item-value-box b, .bank-item b, .resumo-line b { font-variant-numeric: tabular-nums; }
+        .card, .asset-card-item, .bank-item { transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease; }
+        .card:hover { border-color: rgba(59, 130, 246, 0.28); }
+        input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16); }
+        .empty-state { text-align: center; padding: 22px 16px; border-radius: 18px; border: 1px dashed var(--border); color: var(--sub); font-size: 12px; background: rgba(255, 255, 255, 0.015); margin-top: 12px; }
+        .empty-state button { width: auto; margin-top: 10px; padding: 8px 14px; font-size: 11px; border-radius: 10px; background: rgba(59, 130, 246, 0.18); color: var(--blue); border: 1px solid rgba(59, 130, 246, 0.35); }
     </style>
 </head>
 <body>
@@ -1349,69 +1319,111 @@
         salvar();
     }
     function editarGasto(id) {
-        const mesAtual = document.getElementById("mesSelecao").value; const item = db.meses[mesAtual].itens.find(i => i.id === id);
-        if(item) {
-            const novoValorStr = prompt(`Editar valor de "${item.d}":`, item.v);
-            if(novoValorStr !== null) {
-                const nV = parseFloat(novoValorStr.replace(',','.'));
-                if(!isNaN(nV)) {
-                    if(item.isPrepago && item.metodo.startsWith('card_')) {
-                        const cardId = item.metodo.split('_')[1]; const listCartoes = Array.isArray(db.cartoes) ? db.cartoes : Object.values(db.cartoes || {}); const cartao = listCartoes.find(c => c && c.id == cardId); if (cartao && cartao.prepago) cartao.limite -= (nV - item.v);
-                    }
-                    const valorAntigo = item.v;
-                    item.v = nV;
-                    if(item.cat === 'fixo') {
-                        const mestre = db.fixosMestre.find(f => (item.serieId && f.serieId === item.serieId) || f.d === item.d);
-                        if(mestre && confirm("Atualizar valor base para o futuro?")) mestre.v = nV;
-                        Object.keys(db.meses).forEach(m => {
-                            if (m > mesAtual && db.meses[m] && Array.isArray(db.meses[m].itens)) {
-                                db.meses[m].itens.forEach(i => {
-                                    if ((item.serieId && i.serieId === item.serieId) || (!item.serieId && i.cat === 'fixo' && i.d === item.d)) {
-                                        i.v = nV;
-                                    }
-                                });
+        const mesAtual = document.getElementById("mesSelecao").value;
+        const mesObj = db.meses[mesAtual];
+        if (!mesObj || !Array.isArray(mesObj.itens)) return;
+        const item = mesObj.itens.find(i => i.id === id);
+        if (!item) return;
+
+        const novoValorStr = prompt(`Editar valor de "${item.d}":`, item.v);
+        if (novoValorStr === null) return;
+        const nV = parseFloat(String(novoValorStr).replace(',', '.'));
+        if (isNaN(nV)) return showToast("Valor inválido.", "error");
+
+        if (item.isPrepago && item.metodo && item.metodo.startsWith('card_')) {
+            const cardId = item.metodo.split('_')[1];
+            const listCartoes = Array.isArray(db.cartoes) ? db.cartoes : Object.values(db.cartoes || {});
+            const cartao = listCartoes.find(c => c && c.id == cardId);
+            if (cartao && cartao.prepago) cartao.limite -= (nV - item.v);
+        }
+
+        const valorAntigo = item.v;
+        const descBase = item.d.replace(/\s*\(\d+\/\d+\)\s*$/, '').replace(/\s*\(\d{2}\/\d{2}\)\s*$/, '').trim();
+        item.v = nV;
+
+        if (item.cat === 'fixo') {
+            const atualizarFuturos = confirm("Atualizar este valor fixo também nos meses seguintes?");
+            if (atualizarFuturos) {
+                const serieId = item.serieId || `fixo_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                item.serieId = serieId;
+
+                const mestre = (db.fixosMestre || []).find(f =>
+                    (f.serieId && f.serieId === serieId) ||
+                    f.d === descBase ||
+                    f.d === item.d
+                );
+                if (mestre) {
+                    mestre.serieId = serieId;
+                    mestre.v = nV;
+                }
+
+                Object.keys(db.meses).forEach(m => {
+                    if (m > mesAtual && db.meses[m] && Array.isArray(db.meses[m].itens)) {
+                        db.meses[m].itens.forEach(i => {
+                            const iBase = (i.d || '').replace(/\s*\(\d+\/\d+\)\s*$/, '').replace(/\s*\(\d{2}\/\d{2}\)\s*$/, '').trim();
+                            if (
+                                (i.serieId && i.serieId === serieId) ||
+                                (i.cat === 'fixo' && i.metodo === item.metodo && (i.d === item.d || iBase === descBase))
+                            ) {
+                                i.serieId = serieId;
+                                i.v = nV;
                             }
                         });
-                    } else if (item.metodo === 'avulso' || item.metodo === 'pendente' || item.metodo === 'conta') {
-                        const aplicarFuturos = confirm("Alterar este lançamento avulso também para os meses seguintes?");
-                        if (aplicarFuturos) {
-                            const [anoStr, mesStr] = mesAtual.split("-");
-                            let anoNum = parseInt(anoStr), mesNum = parseInt(mesStr);
-                            const serieId = item.serieId || `avulso_fixo_${item.id}`;
-                            item.serieId = serieId;
-                            const mesesExistentes = Object.keys(db.meses).filter(m => m > mesAtual);
-                            mesesExistentes.forEach(m => {
-                                if (db.meses[m] && Array.isArray(db.meses[m].itens)) {
-                                    db.meses[m].itens.forEach(i => {
-                                        if (i.serieId === serieId || (i.d === item.d && i.metodo === item.metodo && i.v === valorAntigo)) {
-                                            i.serieId = serieId;
-                                            i.v = nV;
-                                        }
-                                    });
-                                }
-                            });
-                            const maxMes = mesesExistentes.sort().pop();
-                            let limiteAno = anoNum + 1, limiteMes = mesNum;
-                            if (maxMes) {
-                                const [mA, mM] = maxMes.split("-").map(Number);
-                                if (mA > limiteAno || (mA === limiteAno && mM > limiteMes)) { limiteAno = mA; limiteMes = mM; }
-                            }
-                            let cA = anoNum, cM = mesNum + 1;
-                            while (cA < limiteAno || (cA === limiteAno && cM <= limiteMes)) {
-                                if (cM > 12) { cM = 1; cA++; }
-                                const mF = `${cA}-${String(cM).padStart(2, '0')}`;
-                                if (!db.meses[mF]) db.meses[mF] = { limite: 0, itens: [] };
-                                if (!db.meses[mF].itens.some(i => i.serieId === serieId)) {
-                                    db.meses[mF].itens.push({ d: item.d, v: nV, metodo: item.metodo, cat: item.cat, serieId, essencial: item.essencial, p: false, id: Date.now() + Math.random() });
-                                }
-                                cM++;
-                            }
-                        }
                     }
-                    salvar();
+                });
+            }
+        } else {
+            const aplicarFuturos = confirm("Alterar este lançamento também para os meses seguintes?");
+            if (aplicarFuturos) {
+                const [anoStr, mesStr] = mesAtual.split("-");
+                let anoNum = parseInt(anoStr), mesNum = parseInt(mesStr);
+                const serieId = item.serieId || `rec_${item.id}`;
+                item.serieId = serieId;
+
+                const mesesExistentes = Object.keys(db.meses).filter(m => m > mesAtual);
+                mesesExistentes.forEach(m => {
+                    if (db.meses[m] && Array.isArray(db.meses[m].itens)) {
+                        db.meses[m].itens.forEach(i => {
+                            const iBase = (i.d || '').replace(/\s*\(\d+\/\d+\)\s*$/, '').replace(/\s*\(\d{2}\/\d{2}\)\s*$/, '').trim();
+                            if (
+                                (i.serieId && i.serieId === serieId) ||
+                                (i.metodo === item.metodo && i.v === valorAntigo && (i.d === item.d || iBase === descBase))
+                            ) {
+                                i.serieId = serieId;
+                                i.v = nV;
+                            }
+                        });
+                    }
+                });
+
+                const maxMes = mesesExistentes.sort().pop();
+                if (maxMes) {
+                    const [limiteAno, limiteMes] = maxMes.split("-").map(Number);
+                    let cA = anoNum, cM = mesNum + 1;
+                    while (cA < limiteAno || (cA === limiteAno && cM <= limiteMes)) {
+                        if (cM > 12) { cM = 1; cA++; }
+                        const mF = `${cA}-${String(cM).padStart(2, '0')}`;
+                        if (!db.meses[mF]) db.meses[mF] = { limite: 0, itens: [] };
+                        if (!db.meses[mF].itens.some(i => i.serieId === serieId)) {
+                            db.meses[mF].itens.push({
+                                d: item.d,
+                                v: nV,
+                                metodo: item.metodo,
+                                cat: item.cat,
+                                serieId,
+                                essencial: item.essencial,
+                                p: false,
+                                id: Date.now() + Math.random()
+                            });
+                        }
+                        cM++;
+                    }
                 }
             }
         }
+
+        salvar();
+        showToast("Lançamento atualizado nos meses seguintes.", "success");
     }
     function fecharModalPagarAvulso() { document.getElementById('modalPagarAvulso').style.display = 'none'; }
     function togglePago(id) { 
