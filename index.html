@@ -363,17 +363,9 @@
             transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .bank-brl {
-            border-left-color: var(--accent) !important;
-        }
-
-        .bank-eur {
-            border-left-color: var(--euro) !important;
-        }
-
-        .bank-usd {
-            border-left-color: var(--blue) !important;
-        }
+        .bank-brl { border-left-color: var(--accent) !important; }
+        .bank-eur { border-left-color: var(--euro) !important; }
+        .bank-usd { border-left-color: var(--blue) !important; }
 
         .history-line {
             font-size: 9px;
@@ -407,25 +399,10 @@
             margin-right: 4px;
         }
 
-        .tag-fixo {
-            background: rgba(0, 242, 152, 0.2);
-            color: var(--accent);
-        }
-
-        .tag-unico {
-            background: rgba(148, 163, 184, 0.15);
-            color: var(--sub);
-        }
-
-        .tag-parc {
-            background: rgba(59, 130, 246, 0.2);
-            color: var(--blue);
-        }
-
-        .tag-ess {
-            background: rgba(255, 204, 0, 0.16);
-            color: var(--euro);
-        }
+        .tag-fixo { background: rgba(0, 242, 152, 0.2); color: var(--accent); }
+        .tag-unico { background: rgba(148, 163, 184, 0.15); color: var(--sub); }
+        .tag-parc { background: rgba(59, 130, 246, 0.2); color: var(--blue); }
+        .tag-ess { background: rgba(255, 204, 0, 0.16); color: var(--euro); }
 
         .filter-bar {
             display: flex;
@@ -471,16 +448,6 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
             min-height: 140px;
             overflow: hidden;
-        }
-
-        .config-btn {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            font-size: 16px;
-            opacity: 0.6;
-            cursor: pointer;
-            z-index: 2;
         }
 
         .card-actions {
@@ -546,27 +513,10 @@
             transition: transform 0.1s;
         }
 
-        .status-fatura:active {
-            transform: scale(0.95);
-        }
-
-        .status-aberta {
-            background: rgba(59, 130, 246, 0.2);
-            color: var(--blue);
-            border: 1px solid var(--blue);
-        }
-
-        .status-fechada {
-            background: rgba(255, 204, 0, 0.2);
-            color: var(--euro);
-            border: 1px solid var(--euro);
-        }
-
-        .status-melhor-dia {
-            background: rgba(0, 242, 152, 0.2);
-            color: var(--accent);
-            border: 1px solid var(--accent);
-        }
+        .status-fatura:active { transform: scale(0.95); }
+        .status-aberta { background: rgba(59, 130, 246, 0.2); color: var(--blue); border: 1px solid var(--blue); }
+        .status-fechada { background: rgba(255, 204, 0, 0.2); color: var(--euro); border: 1px solid var(--euro); }
+        .status-melhor-dia { background: rgba(0, 242, 152, 0.2); color: var(--accent); border: 1px solid var(--accent); }
 
         .btn-quick-add {
             position: absolute;
@@ -807,17 +757,8 @@
             align-items: center;
         }
 
-        .badge-red {
-            background: rgba(255, 82, 82, 0.15);
-            color: var(--danger);
-            border: 1px solid rgba(255, 82, 82, 0.3);
-        }
-
-        .badge-green {
-            background: rgba(0, 242, 152, 0.15);
-            color: var(--accent);
-            border: 1px solid rgba(0, 242, 152, 0.3);
-        }
+        .badge-red { background: rgba(255, 82, 82, 0.15); color: var(--danger); border: 1px solid rgba(255, 82, 82, 0.3); }
+        .badge-green { background: rgba(0, 242, 152, 0.15); color: var(--accent); border: 1px solid rgba(0, 242, 152, 0.3); }
 
         .asset-card-item {
             background: rgba(255, 255, 255, 0.02);
@@ -879,6 +820,45 @@
             margin-top: 5px;
         }
 
+        .fii-extra-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 10px;
+            color: var(--sub);
+            font-weight: 700;
+        }
+
+        .fii-pill {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+
+        .fii-compras-btn {
+            background: rgba(59, 130, 246, 0.12);
+            color: var(--blue);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 4px 9px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 800;
+            width: auto;
+            cursor: pointer;
+        }
+
+        .fii-compras-list {
+            margin-top: 8px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border);
+            font-size: 10px;
+            color: var(--sub);
+        }
+
         .btn-atualizar-premium {
             border-radius: 12px;
             width: auto;
@@ -892,212 +872,42 @@
             padding: 10px 16px;
         }
 
-        .btn-blue {
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(30, 58, 138, 0.4));
-            border: 1px solid rgba(59, 130, 246, 0.4);
-            color: var(--blue);
-        }
+        .btn-blue { background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(30, 58, 138, 0.4)); border: 1px solid rgba(59, 130, 246, 0.4); color: var(--blue); }
+        .btn-crypto { background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(180, 83, 9, 0.4)); border: 1px solid rgba(245, 158, 11, 0.4); color: var(--crypto); }
 
-        .btn-crypto {
-            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(180, 83, 9, 0.4));
-            border: 1px solid rgba(245, 158, 11, 0.4);
-            color: var(--crypto);
-        }
+        .meta-split-row { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+        .meta-split-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .meta-split-label { font-size: 12px; font-weight: 800; color: white; display: flex; align-items: center; gap: 6px; }
+        .meta-split-val { font-size: 15px; font-weight: 900; color: var(--accent); }
+        .meta-pct-controls { display: flex; align-items: center; gap: 8px; }
+        .meta-pct-controls button { width: 38px; height: 38px; padding: 0; font-size: 16px; margin: 0; border-radius: 10px; }
+        .meta-pct-controls input { margin: 0; flex: 1; text-align: center; font-weight: 800; font-size: 16px; padding: 8px; }
 
-        .meta-split-row {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 12px;
-            margin-bottom: 10px;
-        }
+        .aporte-box { margin-top: 10px; padding: 12px; border-radius: 14px; background: rgba(0, 242, 152, 0.06); border: 1px dashed rgba(0, 242, 152, 0.35); }
+        .aporte-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+        .aporte-actions button { padding: 10px 8px; font-size: 11px; border-radius: 10px; }
 
-        .meta-split-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 8px;
-        }
+        #toast-container { position: fixed; top: env(safe-area-inset-top, 20px); right: 20px; z-index: 999999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: var(--card); color: white; padding: 14px 20px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 10px; transform: translateX(120%); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s; opacity: 0; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .toast.show { transform: translateX(0); opacity: 1; }
+        .toast-success { border-left: 4px solid var(--accent); }
+        .toast-error { border-left: 4px solid var(--danger); }
+        .toast-info { border-left: 4px solid var(--blue); }
 
-        .meta-split-label {
-            font-size: 12px;
-            font-weight: 800;
-            color: white;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .meta-split-val {
-            font-size: 15px;
-            font-weight: 900;
-            color: var(--accent);
-        }
-
-        .meta-pct-controls {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .meta-pct-controls button {
-            width: 38px;
-            height: 38px;
-            padding: 0;
-            font-size: 16px;
-            margin: 0;
-            border-radius: 10px;
-        }
-
-        .meta-pct-controls input {
-            margin: 0;
-            flex: 1;
-            text-align: center;
-            font-weight: 800;
-            font-size: 16px;
-            padding: 8px;
-        }
-
-        .aporte-box {
-            margin-top: 10px;
-            padding: 12px;
-            border-radius: 14px;
-            background: rgba(0, 242, 152, 0.06);
-            border: 1px dashed rgba(0, 242, 152, 0.35);
-        }
-
-        .aporte-actions {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-top: 8px;
-        }
-
-        .aporte-actions button {
-            padding: 10px 8px;
-            font-size: 11px;
-            border-radius: 10px;
-        }
-
-        #toast-container {
-            position: fixed;
-            top: env(safe-area-inset-top, 20px);
-            right: 20px;
-            z-index: 999999;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .toast {
-            background: var(--card);
-            color: white;
-            padding: 14px 20px;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            font-size: 12px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            transform: translateX(120%);
-            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s;
-            opacity: 0;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .toast.show {
-            transform: translateX(0);
-            opacity: 1;
-        }
-
-        .toast-success {
-            border-left: 4px solid var(--accent);
-        }
-
-        .toast-error {
-            border-left: 4px solid var(--danger);
-        }
-
-        .toast-info {
-            border-left: 4px solid var(--blue);
-        }
-
-        .live-indicator {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(0, 242, 152, 0.1);
-            border: 1px solid rgba(0, 242, 152, 0.3);
-            color: var(--accent);
-            font-size: 10px;
-            font-weight: 800;
-            padding: 4px 10px;
-            border-radius: 8px;
-            text-transform: uppercase;
-            margin-left: auto;
-        }
-
-        .pulse-dot {
-            width: 6px;
-            height: 6px;
-            background-color: var(--accent);
-            border-radius: 50%;
-            box-shadow: 0 0 0 0 rgba(0, 242, 152, 0.7);
-            animation: pulse-green 1.5s infinite;
-        }
+        .live-indicator { display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 242, 152, 0.1); border: 1px solid rgba(0, 242, 152, 0.3); color: var(--accent); font-size: 10px; font-weight: 800; padding: 4px 10px; border-radius: 8px; text-transform: uppercase; margin-left: auto; }
+        .pulse-dot { width: 6px; height: 6px; background-color: var(--accent); border-radius: 50%; box-shadow: 0 0 0 0 rgba(0, 242, 152, 0.7); animation: pulse-green 1.5s infinite; }
 
         @keyframes pulse-green {
-            0% {
-                transform: scale(0.95);
-                box-shadow: 0 0 0 0 rgba(0, 242, 152, 0.7);
-            }
-            70% {
-                transform: scale(1);
-                box-shadow: 0 0 0 6px rgba(0, 242, 152, 0);
-            }
-            100% {
-                transform: scale(0.95);
-                box-shadow: 0 0 0 0 rgba(0, 242, 152, 0);
-            }
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 242, 152, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(0, 242, 152, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 242, 152, 0); }
         }
 
-        .top-bar {
-            margin-bottom: 16px;
-        }
+        .top-bar { margin-bottom: 16px; }
+        .main-balance h1, .kpi-box b, .dash-val, .dash-val-big, .item-value-box b, .bank-item b, .resumo-line b { font-variant-numeric: tabular-nums; }
 
-        .main-balance h1,
-        .kpi-box b,
-        .dash-val,
-        .dash-val-big,
-        .item-value-box b,
-        .bank-item b,
-        .resumo-line b {
-            font-variant-numeric: tabular-nums;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 22px 16px;
-            border-radius: 18px;
-            border: 1px dashed var(--border);
-            color: var(--sub);
-            font-size: 12px;
-            background: rgba(255, 255, 255, 0.015);
-            margin-top: 12px;
-        }
-
-        .empty-state button {
-            width: auto;
-            margin-top: 10px;
-            padding: 8px 14px;
-            font-size: 11px;
-            border-radius: 10px;
-            background: rgba(59, 130, 246, 0.18);
-            color: var(--blue);
-            border: 1px solid rgba(59, 130, 246, 0.35);
-        }
+        .empty-state { text-align: center; padding: 22px 16px; border-radius: 18px; border: 1px dashed var(--border); color: var(--sub); font-size: 12px; background: rgba(255, 255, 255, 0.015); margin-top: 12px; }
+        .empty-state button { width: auto; margin-top: 10px; padding: 8px 14px; font-size: 11px; border-radius: 10px; background: rgba(59, 130, 246, 0.18); color: var(--blue); border: 1px solid rgba(59, 130, 246, 0.35); }
     </style>
 </head>
 <body>
@@ -1330,8 +1140,8 @@
         <h3 style="margin-bottom: 15px; color: var(--crypto);">Novo Criptoativo</h3>
         <input type="text" id="novoCriptoTicker" placeholder="Ticker (Ex: BTC, ADA)" style="text-transform: uppercase;">
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-            <input type="number" id="novoCriptoQtd" placeholder="Quantidade">
-            <input type="number" id="novoCriptoPM" placeholder="Preço Médio Pago ($ ou R$)">
+            <input type="number" id="novoCriptoQtd" step="any" placeholder="Quantidade">
+            <input type="number" id="novoCriptoPM" step="any" placeholder="Preço Médio Pago ($ ou R$)">
         </div>
         <select id="novoCriptoMoedaPM">
             <option value="BRL">Preço médio inserido em Reais (R$)</option>
@@ -1349,8 +1159,8 @@
         <input type="hidden" id="editCriptoId">
         <input type="text" id="editCriptoTicker" placeholder="Ticker (Ex: BTC)" style="text-transform: uppercase; opacity:0.5;" disabled>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-            <input type="number" id="editCriptoQtd" placeholder="Quantidade Total">
-            <input type="number" id="editCriptoPM" placeholder="Preço Médio em R$">
+            <input type="number" id="editCriptoQtd" step="any" placeholder="Quantidade Total">
+            <input type="number" id="editCriptoPM" step="any" placeholder="Preço Médio em R$">
         </div>
         <button onclick="salvarEdicaoCripto()" style="background: var(--crypto); color: black; margin-top: 10px;">Salvar Alterações</button>
         <button onclick="fecharModalEditCripto()" style="background:none; color:var(--sub); margin-top:10px;">Cancelar</button>
@@ -1572,6 +1382,7 @@
                 <div style="text-align: right;">
                     <span class="dash-label" style="color: var(--accent);">Proventos Mês</span>
                     <span class="dash-val" style="font-size: 15px; color: var(--accent);" id="fiiResumoProventos">R$ 0,00</span>
+                    <small id="fiiResumoProventosAno" style="display:block; font-size:9px; color:var(--sub); font-weight:700;">Ano: R$ 0,00</small>
                 </div>
             </div>
         </div>
@@ -1653,6 +1464,7 @@
     let cotaEuro = 0;
     let cotaUsd = 0;
     let faturasVisiveis = {};
+    let comprasFiiVisiveis = {};
     let selectedColor = "linear-gradient(135deg, #1e3a8a, #0f172a)";
     let cartaoFaturaSelecionado = null;
     let valorFaturaSelecionada = 0;
@@ -1663,6 +1475,10 @@
     let sobraAtualMes = 0;
     let restanteMetaAtual = 0;
     let acaoEmAndamento = false;
+
+    const BACKUP_AUTO_LIST_KEY = 'junks_db_backups_auto';
+    const BACKUP_AUTO_MAX = 5;
+    const FII_QUOTES_CACHE_KEY = 'junks_fiis_quotes_cache';
 
     function escapeHtml(str) {
         return String(str ?? '')
@@ -1691,7 +1507,34 @@
         }, 3500);
     }
 
+    function registrarBackupAutomatico(snapshotObj) {
+        try {
+            const atual = JSON.parse(JSON.stringify(snapshotObj));
+            localStorage.setItem('junks_db_backup_auto', JSON.stringify(atual));
+
+            let lista = [];
+            try {
+                lista = JSON.parse(localStorage.getItem(BACKUP_AUTO_LIST_KEY) || '[]');
+                if (!Array.isArray(lista)) lista = [];
+            } catch (e) {
+                lista = [];
+            }
+
+            const agora = new Date().toISOString();
+            const ultimo = lista[0];
+            const jsonAtual = JSON.stringify(atual);
+            if (!ultimo || JSON.stringify(ultimo.data) !== jsonAtual) {
+                lista.unshift({ savedAt: agora, data: atual });
+                lista = lista.slice(0, BACKUP_AUTO_MAX);
+                localStorage.setItem(BACKUP_AUTO_LIST_KEY, JSON.stringify(lista));
+            }
+        } catch (e) {
+            console.warn('Falha ao gravar backup automático local:', e);
+        }
+    }
+
     function salvar(silencioso = false) {
+        registrarBackupAutomatico(db);
         localStorage.setItem('junks_db', JSON.stringify(db));
         render();
         if (!silencioso) showToast("Dados salvos no aparelho.", "success");
@@ -1745,6 +1588,12 @@
             }
         } catch (e) {}
 
+        const syncFiiTs = parseInt(localStorage.getItem('junks_fiis_last_sync') || '0', 10);
+        const syncEl = document.getElementById('fiiSyncTime');
+        if (syncFiiTs && syncEl) {
+            syncEl.innerText = `Sync: ${new Date(syncFiiTs).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} (cache)`;
+        }
+
         carregarTudo();
         if (document.getElementById('abaCripto').style.display === 'block') renderCripto();
     }
@@ -1769,12 +1618,30 @@
     }
 
     function restaurarBackupAuto() {
-        const raw = localStorage.getItem('junks_db_backup_auto');
-        if (!raw) return showToast("Nenhum backup automático encontrado.", "info");
-        if (!confirm("Restaurar o último backup automático salvo antes da importação?")) return;
+        let lista = [];
         try {
-            db = normalizarEsquemaDb(JSON.parse(raw));
-            salvar();
+            lista = JSON.parse(localStorage.getItem(BACKUP_AUTO_LIST_KEY) || '[]');
+        } catch (e) {}
+
+        const legado = localStorage.getItem('junks_db_backup_auto');
+        if ((!Array.isArray(lista) || lista.length === 0) && !legado) {
+            return showToast("Nenhum backup automático encontrado.", "info");
+        }
+
+        const snapshot = (Array.isArray(lista) && lista.length > 0)
+            ? lista[0]
+            : { savedAt: null, data: JSON.parse(legado) };
+
+        const rotuloData = snapshot.savedAt
+            ? new Date(snapshot.savedAt).toLocaleString('pt-BR')
+            : 'anterior';
+
+        if (!confirm(`Restaurar o último backup automático (${rotuloData})?`)) return;
+
+        try {
+            db = normalizarEsquemaDb(snapshot.data);
+            localStorage.setItem('junks_db', JSON.stringify(db));
+            render();
             showToast("Backup automático restaurado!", "success");
         } catch (e) {
             showToast("Falha ao restaurar backup automático.", "error");
@@ -2405,39 +2272,93 @@
         if (cContL) cContL.innerText = `${db.cripto.length} Ativos`;
     }
 
-    // FIIs
+    // FIIs (timeout 6s + cache por ticker + fallback)
+    function lerCacheFiiPorTicker(ticker) {
+        try {
+            const map = JSON.parse(localStorage.getItem(FII_QUOTES_CACHE_KEY) || '{}');
+            return map[ticker] || null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function salvarCacheFiiPorTicker(ticker, dados) {
+        try {
+            const map = JSON.parse(localStorage.getItem(FII_QUOTES_CACHE_KEY) || '{}');
+            map[ticker] = { ...dados, ts: Date.now() };
+            localStorage.setItem(FII_QUOTES_CACHE_KEY, JSON.stringify(map));
+        } catch (e) {}
+    }
+
+    async function fetchComProxyFallback(targetUrl, timeoutMs = 6000) {
+        const proxies = [
+            `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+            `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
+        ];
+        for (const proxyUrl of proxies) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const res = await fetch(proxyUrl, { signal: controller.signal });
+                if (res.ok) return await res.json();
+            } catch (e) {
+                // tenta o próximo proxy
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+        return null;
+    }
+
     async function buscarDadosFII_Exatos(ticker) {
         const tk = ticker.toUpperCase().trim();
         const tkSA = tk + '.SA';
-        const dados = { preco: null, dividendoExato: null, pvp: null };
+        const cacheAnterior = lerCacheFiiPorTicker(tk);
+        const dados = {
+            preco: cacheAnterior?.preco ?? null,
+            dividendoExato: cacheAnterior?.dividendoExato ?? null,
+            pvp: cacheAnterior?.pvp ?? null
+        };
 
-        try {
-            const urlPreco = `https://query1.finance.yahoo.com/v8/finance/chart/${tkSA}?interval=1d&range=1mo&events=div&t=${Date.now()}`;
-            const resPreco = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(urlPreco)}`);
-            if (resPreco.ok) {
-                const dataP = await resPreco.json();
-                if (dataP.chart && dataP.chart.result && dataP.chart.result.length > 0) {
-                    const info = dataP.chart.result[0];
-                    dados.preco = info.meta.regularMarketPrice;
-                    if (info.events && info.events.dividends) {
-                        const timestamps = Object.keys(info.events.dividends).sort((a, b) => b - a);
-                        if (timestamps.length > 0) dados.dividendoExato = info.events.dividends[timestamps[0]].amount;
-                    }
+        const urlPreco = `https://query1.finance.yahoo.com/v8/finance/chart/${tkSA}?interval=1d&range=1mo&events=div&t=${Date.now()}`;
+        const urlFund = `https://query2.finance.yahoo.com/v10/finance/quoteSummary/${tkSA}?modules=defaultKeyStatistics`;
+
+        const [dataP, dataF] = await Promise.all([
+            fetchComProxyFallback(urlPreco, 6000),
+            fetchComProxyFallback(urlFund, 6000)
+        ]);
+
+        let atualizou = false;
+        if (dataP && dataP.chart && dataP.chart.result && dataP.chart.result.length > 0) {
+            const info = dataP.chart.result[0];
+            if (info.meta && info.meta.regularMarketPrice) {
+                dados.preco = info.meta.regularMarketPrice;
+                atualizou = true;
+            }
+            if (info.events && info.events.dividends) {
+                const timestamps = Object.keys(info.events.dividends).sort((a, b) => b - a);
+                if (timestamps.length > 0) {
+                    dados.dividendoExato = info.events.dividends[timestamps[0]].amount;
+                    atualizou = true;
                 }
             }
+        }
 
-            const urlFund = `https://query2.finance.yahoo.com/v10/finance/quoteSummary/${tkSA}?modules=defaultKeyStatistics`;
-            const resFundamentos = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(urlFund)}`);
-            if (resFundamentos.ok) {
-                const dataF = await resFundamentos.json();
-                if (dataF.quoteSummary && dataF.quoteSummary.result && dataF.quoteSummary.result.length > 0) {
-                    const stats = dataF.quoteSummary.result[0].defaultKeyStatistics;
-                    if (stats && stats.priceToBook && stats.priceToBook.raw) dados.pvp = stats.priceToBook.raw;
-                }
+        if (dataF && dataF.quoteSummary && dataF.quoteSummary.result && dataF.quoteSummary.result.length > 0) {
+            const stats = dataF.quoteSummary.result[0].defaultKeyStatistics;
+            if (stats && stats.priceToBook && stats.priceToBook.raw) {
+                dados.pvp = stats.priceToBook.raw;
+                atualizou = true;
             }
-        } catch (e) {}
+        }
 
+        if (atualizou && dados.preco) salvarCacheFiiPorTicker(tk, dados);
         return dados.preco ? dados : null;
+    }
+
+    function toggleComprasFii(id) {
+        comprasFiiVisiveis[id] = !comprasFiiVisiveis[id];
+        render();
     }
 
     function abrirModalFii() {
@@ -2463,6 +2384,8 @@
         const dadosB3 = await buscarDadosFII_Exatos(ticker);
         const precoAtual = dadosB3 ? dadosB3.preco : pm;
         const rend = (dadosB3 && dadosB3.dividendoExato !== null) ? dadosB3.dividendoExato : 0;
+        const dt = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+        const mesAtual = document.getElementById("mesSelecao").value;
 
         const fii = db.fiis.find(f => f.ticker === ticker);
         if (fii) {
@@ -2473,6 +2396,8 @@
             if (rend > 0) fii.rendimentoPorCota = rend;
             if (dadosB3 && dadosB3.pvp) fii.pvp = dadosB3.pvp;
             if (vpa) fii.vpa = vpa;
+            if (!fii.comprasHistory) fii.comprasHistory = [];
+            fii.comprasHistory.unshift({ d: dt, mes: mesAtual, qtd, valor: qtd * pm, pm });
         } else {
             db.fiis.push({
                 id: Date.now(),
@@ -2483,7 +2408,7 @@
                 rendimentoPorCota: rend,
                 pvp: dadosB3 ? dadosB3.pvp : null,
                 vpa: vpa,
-                comprasHistory: []
+                comprasHistory: [{ d: dt, mes: mesAtual, qtd, valor: qtd * pm, pm }]
             });
         }
 
@@ -2554,28 +2479,46 @@
     async function atualizarCotacoesFIIs(forcar = false) {
         if (!db.fiis || db.fiis.length === 0) return;
         const btn = document.getElementById("btnAtualizarCotacoes");
+        const syncEl = document.getElementById("fiiSyncTime");
+        const cacheTs = parseInt(localStorage.getItem('junks_fiis_last_sync') || '0', 10);
+        const agora = Date.now();
+
+        if (!forcar && cacheTs && (agora - cacheTs) < 5 * 60 * 1000) {
+            if (syncEl) syncEl.innerText = `Sync: ${new Date(cacheTs).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} (cache)`;
+            return;
+        }
+
         if (forcar && btn) {
             btn.innerHTML = "⏳ Mercado Ao Vivo...";
             btn.disabled = true;
         }
+
+        const resultados = await Promise.allSettled(
+            db.fiis.map(f => buscarDadosFII_Exatos(f.ticker))
+        );
+
         let atualizou = false;
-        for (let i = 0; i < db.fiis.length; i++) {
-            const d = await buscarDadosFII_Exatos(db.fiis[i].ticker);
-            if (d && (
-                db.fiis[i].atual !== d.preco ||
-                db.fiis[i].pvp !== d.pvp ||
-                (d.dividendoExato !== null && db.fiis[i].rendimentoPorCota !== d.dividendoExato)
-            )) {
-                db.fiis[i].atual = d.preco;
-                if (d.pvp) db.fiis[i].pvp = d.pvp;
-                if (d.dividendoExato !== null) db.fiis[i].rendimentoPorCota = d.dividendoExato;
+        resultados.forEach((res, i) => {
+            if (res.status !== 'fulfilled' || !res.value) return;
+            const d = res.value;
+            const f = db.fiis[i];
+            if (
+                f.atual !== d.preco ||
+                (d.pvp && f.pvp !== d.pvp) ||
+                (d.dividendoExato !== null && f.rendimentoPorCota !== d.dividendoExato)
+            ) {
+                f.atual = d.preco;
+                if (d.pvp) f.pvp = d.pvp;
+                if (d.dividendoExato !== null) f.rendimentoPorCota = d.dividendoExato;
                 atualizou = true;
             }
-        }
-        const syncEl = document.getElementById("fiiSyncTime");
+        });
+
+        localStorage.setItem('junks_fiis_last_sync', String(Date.now()));
         if (syncEl) syncEl.innerText = `Sync: ${horaAtual()}`;
         if (atualizou) salvar(true);
         else if (forcar) render();
+
         if (forcar && btn) {
             btn.innerHTML = '🔄 Sincronizar B3';
             btn.disabled = false;
@@ -2586,7 +2529,7 @@
     setInterval(() => {
         const abaFiis = document.getElementById('abaFiis');
         if (abaFiis && abaFiis.style.display === 'block') atualizarCotacoesFIIs(false);
-    }, 45000);
+    }, 300000);
 
     // Finanças & Cartões
     function getBandeiraLogo(b) {
@@ -3484,11 +3427,25 @@
 
     function pagarFaturaInteira(cartaoId) {
         const mesAtual = document.getElementById("mesSelecao").value;
-        const itens = db.meses[mesAtual].itens.filter(i => i.metodo === `card_${cartaoId}` && !i.p);
-        valorFaturaSelecionada = itens.reduce((a, b) => a + b.v, 0);
+        const itens = (db.meses[mesAtual]?.itens || []).filter(i => i.metodo === `card_${cartaoId}` && !i.p);
+
+        const bruto = itens.filter(i => i.v > 0).reduce((a, b) => a + b.v, 0);
+        const estornos = itens.filter(i => i.v < 0).reduce((a, b) => a + Math.abs(b.v), 0);
+        valorFaturaSelecionada = bruto - estornos;
         cartaoFaturaSelecionado = cartaoId;
 
-        document.getElementById('textoPagamentoFatura').innerHTML = `Valor total em aberto: <b style="color:white; font-size:18px;">${fM(valorFaturaSelecionada)}</b>`;
+        const linhaEstornos = estornos > 0
+            ? `Estornos/Créditos: <b style="color:var(--accent);">-${fM(estornos)}</b><br>`
+            : '';
+
+        document.getElementById('textoPagamentoFatura').innerHTML = `
+            Bruto em aberto: <b style="color:white;">${fM(bruto)}</b><br>
+            ${linhaEstornos}
+            <span style="display:inline-block; margin-top:6px;">
+                Líquido a pagar: <b style="color:${valorFaturaSelecionada < 0 ? 'var(--accent)' : 'white'}; font-size:18px;">${fM(valorFaturaSelecionada)}</b>
+            </span>
+        `;
+
         const select = document.getElementById('selectContaPagamentoFatura');
         let opts = `<option value="">Apenas marcar como paga (sem debitar)</option>`;
         const listContas = Array.isArray(db.contas) ? db.contas : Object.values(db.contas || {});
@@ -3561,20 +3518,40 @@
     }
 
     async function exportarDadosSafe() {
-        const mesAtual = document.getElementById("mesSelecao").value;
+        const mesAtual = document.getElementById("mesSelecao")?.value || new Date().toISOString().slice(0, 7);
         const dataStr = JSON.stringify(db, null, 2);
         const fileName = `Junks_Backup_${mesAtual}.json`;
-        if (navigator.canShare && navigator.canShare({ files: [new File([dataStr], fileName, { type: 'application/json' })] })) {
-            try {
-                await navigator.share({ files: [new File([dataStr], fileName, { type: 'application/json' })] });
+        const blob = new Blob([dataStr], { type: 'application/json' });
+
+        try {
+            const file = new File([blob], fileName, { type: 'application/json' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: fileName });
+                showToast("Backup JSON compartilhado.", "success");
                 return;
-            } catch (e) {}
+            }
+        } catch (e) {
+            if (e && e.name === 'AbortError') return;
         }
+
+        try {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast("Arquivo JSON baixado.", "success");
+            return;
+        } catch (e) {}
+
         try {
             await navigator.clipboard.writeText(dataStr);
-            showToast("Backup copiado para a área de transferência.");
+            showToast("Backup JSON copiado para a área de transferência.", "info");
         } catch (err) {
-            alert("Erro ao gerar backup.");
+            showToast("Não foi possível exportar o backup.", "error");
         }
     }
 
@@ -3631,7 +3608,6 @@
         const [anoSel, mesSel] = mesAtual.split('-').map(Number);
         if (!anoSel || !mesSel) return false;
 
-        // Fatura de mesAtual fecha no mês seguinte no dia diaFech (ex.: dez/2026 fecha em 03/01/2027)
         const anoFech = mesSel === 12 ? anoSel + 1 : anoSel;
         const mesFech = mesSel === 12 ? 1 : mesSel + 1;
         const ultimoDiaMesFech = new Date(anoFech, mesFech, 0).getDate();
@@ -3681,6 +3657,25 @@
         salvar();
     }
 
+    function calcularComprometidoMes(ym) {
+        const mesData = db.meses[ym];
+        let total = 0;
+
+        if (mesData && Array.isArray(mesData.itens)) {
+            total += mesData.itens.reduce((acc, i) => acc + (parseFloat(i.v) || 0), 0);
+        }
+
+        (db.fixosMestre || []).forEach(f => {
+            if (!f.startMes || ym >= f.startMes) {
+                const jaExiste = mesData && Array.isArray(mesData.itens) &&
+                    mesData.itens.some(i => (f.serieId && i.serieId === f.serieId) || i.d === f.d);
+                if (!jaExiste) total += (parseFloat(f.v) || 0);
+            }
+        });
+
+        return total;
+    }
+
     function render() {
         const mesAtual = document.getElementById("mesSelecao").value;
         const mesAtivo = db.meses[mesAtual] || { limite: 0, itens: [] };
@@ -3706,20 +3701,39 @@
         let totalDividendosMensais = 0;
 
         (db.fiis || []).forEach(f => {
+            totalFiisPM += (f.qtd || 0) * (f.pm || 0);
+            totalFiisVal += (f.qtd || 0) * (f.atual || 0);
+            totalDividendosMensais += (f.rendimentoPorCota || 0) * (f.qtd || 0);
+        });
+
+        (db.fiis || []).forEach(f => {
             const valCusto = f.qtd * f.pm;
             const valAtual = f.qtd * f.atual;
             const rendMensalExato = (f.rendimentoPorCota || 0) * f.qtd;
-            totalFiisPM += valCusto;
-            totalFiisVal += valAtual;
-            totalDividendosMensais += rendMensalExato;
+            const pesoCarteira = totalFiisVal > 0 ? (valAtual / totalFiisVal) * 100 : 0;
 
             const lucroEmReais = valAtual - valCusto;
             const variacaoPerc = valCusto > 0 ? (lucroEmReais / valCusto) * 100 : 0;
             const divYieldPerc = f.atual > 0 ? ((f.rendimentoPorCota || 0) / f.atual) * 100 : 0;
+            const divYieldAnual = divYieldPerc * 12;
+            const yocAnual = f.pm > 0 ? (((f.rendimentoPorCota || 0) * 12) / f.pm) * 100 : 0;
             const badgeClass = lucroEmReais >= 0 ? "badge-green" : "badge-red";
             const sinal = lucroEmReais >= 0 ? "+" : "";
-            const pvpCalculado = f.vpa && f.vpa > 0 ? (f.atual / f.vpa).toFixed(2) : (f.pvp ? f.pvp.toFixed(2) : '--');
+
+            const temVpaManual = Boolean(f.vpa && f.vpa > 0);
+            const pvpCalculado = temVpaManual ? (f.atual / f.vpa).toFixed(2) : (f.pvp ? f.pvp.toFixed(2) : '--');
+            const pvpFonte = pvpCalculado === '--' ? '' : (temVpaManual ? 'manual' : 'B3');
             const pvpColor = (pvpCalculado !== '--' && parseFloat(pvpCalculado) <= 1.05) ? 'var(--accent)' : 'var(--danger)';
+
+            const compras = Array.isArray(f.comprasHistory) ? f.comprasHistory : [];
+            const comprasAberto = Boolean(comprasFiiVisiveis[f.id]);
+            const comprasHtml = comprasAberto
+                ? `<div class="fii-compras-list">${
+                    compras.length > 0
+                        ? compras.slice(0, 6).map(cp => `<div>• ${escapeHtml(cp.d)} (${escapeHtml(cp.mes || '')}): <b>${cp.qtd} ct</b> por ${fM(cp.valor)} (PM ${fM(cp.pm)})</div>`).join('')
+                        : '<div>Sem compras registradas no histórico.</div>'
+                }</div>`
+                : '';
 
             if (fiiL) {
                 fiiL.innerHTML += `
@@ -3740,7 +3754,7 @@
                         <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; margin-bottom: 15px;">
                             <div><span class="dash-label">Posição</span><b style="color:white; font-size:13px;">${String(f.qtd).padStart(2, '0')} ct</b></div>
                             <div style="text-align:center;"><span class="dash-label">PM</span><b style="color:white; font-size:13px;">${fM(f.pm)}</b></div>
-                            <div style="text-align:center;"><span class="dash-label">P/VP</span><b style="color:${pvpColor}; font-size:13px;">${pvpCalculado}</b></div>
+                            <div style="text-align:center;"><span class="dash-label">P/VP ${pvpFonte ? `<small style="opacity:0.75;">(${pvpFonte})</small>` : ''}</span><b style="color:${pvpColor}; font-size:13px;">${pvpCalculado}</b></div>
                             <div style="text-align:right;"><span class="dash-label">Aplicado</span><b style="color:white; font-size:13px;">${fM(valCusto)}</b></div>
                         </div>
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 15px; padding-top: 15px; border-top: 1px dashed rgba(255,255,255,0.05);">
@@ -3765,6 +3779,13 @@
                                 <b style="font-size:18px; color:var(--accent);">${fM(rendMensalExato)}</b>
                             </div>
                         </div>
+                        <div class="fii-extra-bar">
+                            <span class="fii-pill">Peso: ${pesoCarteira.toFixed(1)}%</span>
+                            <span class="fii-pill">DY Ano: ~${divYieldAnual.toFixed(1)}%</span>
+                            <span class="fii-pill">YoC: ${yocAnual.toFixed(1)}%</span>
+                            <button class="fii-compras-btn" onclick="toggleComprasFii(${f.id})">${comprasAberto ? 'Ocultar compras' : `Compras (${compras.length})`}</button>
+                        </div>
+                        ${comprasHtml}
                     </div>
                 `;
             }
@@ -3777,6 +3798,8 @@
         if (frTotal) frTotal.innerText = fM(totalFiisVal);
         const frProv = document.getElementById("fiiResumoProventos");
         if (frProv) frProv.innerText = fM(totalDividendosMensais);
+        const frProvAno = document.getElementById("fiiResumoProventosAno");
+        if (frProvAno) frProvAno.innerText = `Ano: ~${fM(totalDividendosMensais * 12)}`;
         const frApp = document.getElementById("fiiResumoAplicado");
         if (frApp) frApp.innerText = fM(totalFiisPM);
         const frBadge = document.getElementById("fiiResumoVarBadge");
@@ -3900,16 +3923,7 @@
             selH += `</optgroup>`;
         }
 
-        const [anoSelStr, mesSelStr] = mesAtual.split("-");
-        const anoSelNum = parseInt(anoSelStr);
-        const mesSelNum = parseInt(mesSelStr);
-        let a = anoSelNum;
-        let m = mesSelNum + 1;
-        if (m > 12) {
-            m = 1;
-            a++;
-        }
-        const mesFuturo = `${a}-${String(m).padStart(2, '0')}`;
+        const mesFuturo = proximoMesYm(mesAtual);
 
         let totFat = 0;
         let totCnt = 0;
@@ -4194,12 +4208,25 @@
             kpiSt.style.color = sobraAtualMes < 0 ? "var(--danger)" : "var(--accent)";
         }
 
+        const m1 = proximoMesYm(mesAtual);
+        const m2 = proximoMesYm(m1);
+        const m3 = proximoMesYm(m2);
+        const proj1 = calcularComprometidoMes(m1);
+        const proj2 = calcularComprometidoMes(m2);
+        const proj3 = calcularComprometidoMes(m3);
+
         const rt = document.getElementById("resumoTotais");
         if (rt) {
             rt.innerHTML = `
                 <div class="resumo-line"><span>Gastos Faturas:</span> <b>-${fM(totFat)}</b></div>
                 <div class="resumo-line"><span>Gastos Conta/Avulsos:</span> <b>-${fM(totCnt)}</b></div>
                 <div class="resumo-line" style="margin-top:10px; border-top:1px solid #444; padding-top:10px; color:#fff; font-weight:bold;"><span>COMPROMETIDO:</span> <b>${fM(comprometido)}</b></div>
+                <div style="margin-top:12px; padding-top:10px; border-top:1px dashed rgba(148,163,184,0.25);">
+                    <div style="font-size:10px; color:var(--blue); font-weight:800; text-transform:uppercase; margin-bottom:6px;">🔭 Projeção (Parcelas + Fixos)</div>
+                    <div class="resumo-line" style="font-size:12px;"><span>${m1}</span> <b>${fM(proj1)}</b></div>
+                    <div class="resumo-line" style="font-size:12px;"><span>${m2}</span> <b>${fM(proj2)}</b></div>
+                    <div class="resumo-line" style="font-size:12px; margin-bottom:0;"><span>${m3}</span> <b>${fM(proj3)}</b></div>
+                </div>
             `;
         }
 
